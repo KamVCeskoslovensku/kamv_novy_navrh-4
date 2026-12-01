@@ -301,7 +301,7 @@ document.getElementById('nearby-events')?.addEventListener('click', () => {
   navigator.geolocation.getCurrentPosition(
     async position => {
       try {
-        const podujatia = await nacitajUdalosti();
+        const lokalnePodujatia = podujatia;
         const lat = position.coords.latitude;
         const lon = position.coords.longitude;
 
@@ -317,7 +317,8 @@ document.getElementById('nearby-events')?.addEventListener('click', () => {
 
         const dnes = new Date().toLocaleDateString('sv-SE');
 
-const blizke = podujatia
+const blizke = lokalnePodujatia
+  .filter(p => (p.lat ?? p.latitude) != null && (p.lon ?? p.lng ?? p.longitude) != null && String(p.lat ?? p.latitude).trim() !== "" && String(p.lon ?? p.lng ?? p.longitude).trim() !== "")
   .map(p => ({
     ...p,
     lat: Number(p.lat ?? p.latitude),
@@ -352,8 +353,13 @@ const blizke = podujatia
 
         if (!blizke.length) {
           const sprava = document.createElement('p');
-          sprava.textContent = 'Zatiaľ nemáme v okolí do 50 km žiadne evidované podujatia.';
+          sprava.textContent = 'V načítaných zdrojoch nemáme v okolí do 50 km žiadne nadchádzajúce podujatia s GPS súradnicami. Skúste aj regionálny kalendár AjDnes.sk.';
           zoznam.appendChild(sprava);
+          const dalsie = document.createElement("a");
+          dalsie.href = "https://www.ajdnes.sk/";
+          dalsie.target = "_blank"; dalsie.rel = "noopener noreferrer";
+          dalsie.textContent = "Vyhľadať ďalšie podujatia na AjDnes.sk →";
+          zoznam.appendChild(dalsie);
         }
 
         blizke.forEach(p => {
