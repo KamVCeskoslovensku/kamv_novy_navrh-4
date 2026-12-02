@@ -277,6 +277,29 @@ if (motoList) {
       }catch{}
       if(request!==eventRequest)return;
     }
+    // Exact encyclopedia articles only; no unrelated stock photos.
+    const photoPages={'Levický hrad':'Levický hrad','Vápnik – Šiklóš':'Vápnik (vrch)','Skalné obydlia Brhlovce':'Skalné obydlia v Brhlovciach','Arborétum Mlyňany':'Arborétum Mlyňany','Počúvadlianske jazero':'Počúvadlianske jazero','Sitno':'Sitno (vrch)','Hrad Gýmeš':'Gýmeš','Hrad Hrušov':'Hrušov (hrad)','Nitriansky hrad':'Nitriansky hrad','Rakytov':'Rakytov (Veľká Fatra)'};
+    async function addTouristPhoto(card,name){
+      if(!Object.prototype.hasOwnProperty.call(photoPages,name))return;
+      try{
+        const q=new URLSearchParams({action:'query',format:'json',origin:'*',redirects:'1',prop:'pageimages',piprop:'name',pilicense:'free',titles:photoPages[name]});
+        const response=await fetch('https://sk.wikipedia.org/w/api.php?'+q);if(!response.ok)return;
+        const data=await response.json();const page=Object.values(data.query?.pages||{})[0];if(!page?.pageimage)return;
+        const f=new URLSearchParams({action:'query',format:'json',origin:'*',prop:'imageinfo',iiprop:'url|extmetadata',iiurlwidth:'640',titles:'File:'+page.pageimage});
+        const cr=await fetch('https://commons.wikimedia.org/w/api.php?'+f);if(!cr.ok)return;
+        const cd=await cr.json();const image=Object.values(cd.query?.pages||{})[0]?.imageinfo?.[0];if(!image?.thumburl||!image.descriptionurl||!card.isConnected)return;
+        const meta=image.extmetadata||{};const license=meta.LicenseShortName?.value||'';if(!/^(CC BY(?:-SA)? [0-9.]+|CC0|Public domain)$/i.test(license))return;
+        const src=new URL(image.thumburl), creditUrl=new URL(image.descriptionurl);if(src.hostname!=='upload.wikimedia.org'||creditUrl.hostname!=='commons.wikimedia.org'||src.protocol!=='https:'||creditUrl.protocol!=='https:')return;
+        const plain=s=>new DOMParser().parseFromString(s||'','text/html').body.textContent.trim();
+        const author=plain(meta.Artist?.value);if(!author&&!/public domain|CC0/i.test(license))return;
+        const figure=document.createElement('figure');figure.style.margin='0 0 12px';
+        const img=document.createElement('img');img.src=src.href;img.alt=name;img.loading='lazy';img.style.cssText='width:100%;max-height:230px;object-fit:contain;border-radius:12px;display:block';
+        const caption=document.createElement('figcaption');caption.style.cssText='font-size:11px;overflow-wrap:anywhere';
+        const credit=document.createElement('a');credit.href=creditUrl.href;credit.target='_blank';credit.rel='noopener noreferrer';credit.textContent=[author,license,'Wikimedia Commons'].filter(Boolean).join(' · ');caption.append(credit);
+        const lic=meta.LicenseUrl?.value;if(lic){try{const u=new URL(lic);if(u.protocol==='https:'&&u.hostname==='creativecommons.org'){const a=document.createElement('a');a.href=u.href;a.textContent=' · Licencia';caption.append(a);}}catch{}}
+        figure.append(img,caption);img.addEventListener('error',()=>figure.remove(),{once:true});card.prepend(figure);
+      }catch{}
+    }
     const placeQuery=/^(turistik\w*|vylet\w*|prirod\w*|hrad\w*|zam\w*|kupalis\w*|kupan\w*|vyhliad\w*|rozhled\w*|rozhlad\w*|cykl\w*)$/.test(what.trim());
     if(placeQuery && type==='all'){
       const broad=/^(turistik|vylet)/.test(what);
@@ -286,7 +309,7 @@ if (motoList) {
       }).filter(x=>!where||center||normalizeEvent(x.p[1]).includes(normalizeEvent(where))).sort((a,b)=>(a.km??0)-(b.km??0));
       status.textContent='Výletné ciele: '+places.length+' • orientačné vzdialenosti vzdušnou čiarou'+(center?' od '+center.name:where?' • mesto sa nepodarilo lokalizovať':'');
       const groups=center?[[ 'Do '+radius+' km',places.filter(x=>x.km<=radius)],[radius+'+ km – vzdialenejšie výlety',places.filter(x=>x.km>radius)]]:[['Výletné ciele',places]];
-      for(const [label,items] of groups){const h=document.createElement('h3');h.textContent=label+' ('+items.length+')';h.style.gridColumn='1/-1';list.append(h);for(const {p,km} of items){const card=document.createElement('article');card.className='event-card';const title=document.createElement('h3');title.textContent=p[1];const info=document.createElement('p');info.textContent=p[0]+(km===null?'':' • približne '+km.toFixed(1)+' km');const desc=document.createElement('p');desc.textContent=p[4]||'Pred návštevou overte dostupnosť.';const link=document.createElement('a');link.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p[1]);link.textContent='Mapa a navigácia →';link.target='_blank';link.rel='noopener noreferrer';card.append(title,info,desc,link);list.append(card);}}
+      for(const [label,items] of groups){const h=document.createElement('h3');h.textContent=label+' ('+items.length+')';h.style.gridColumn='1/-1';list.append(h);for(const {p,km} of items){const card=document.createElement('article');card.className='event-card';const title=document.createElement('h3');title.textContent=p[1];const info=document.createElement('p');info.textContent=p[0]+(km===null?'':' • približne '+km.toFixed(1)+' km');const desc=document.createElement('p');desc.textContent=p[4]||'Pred návštevou overte dostupnosť.';const link=document.createElement('a');link.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p[1]);link.textContent='Mapa a navigácia →';link.target='_blank';link.rel='noopener noreferrer';card.append(title,info,desc,link);list.append(card);void addTouristPhoto(card,p[1]);}}
       return;
     }
     const matches=podujatia.filter(p=>p.datum&&Number.isFinite(Date.parse(p.datum))&&(country==='all'||(country==='sk'?p.zdroj==='Pútač.sk':['GoToBrno','GoToBrno.cz'].includes(p.zdroj)))&&(type==='all'||patterns[type]?.test(normalizeEvent(p.kategoria+' '+p.nazov)))&&(!what||normalizeEvent([p.nazov,p.kategoria,p.popis].join(' ')).includes(what))&&(!when||String(p.datum).slice(0,10)===when)).map(p=>{
