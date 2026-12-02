@@ -286,141 +286,44 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 
-// Akcie v mojom okolí – do 50 km
-document.getElementById('nearby-events')?.addEventListener('click', () => {
-  const button = document.getElementById('nearby-events');
-
-  if (!navigator.geolocation) {
-    alert('Váš prehliadač nepodporuje zisťovanie polohy.');
-    return;
-  }
-
-  button.disabled = true;
-  button.textContent = localStorage.getItem('lang') === 'en' ? '📍 Finding your location...' : '📍 Zisťujem vašu polohu...';
-
-  navigator.geolocation.getCurrentPosition(
-    async position => {
-      try {
-        const lokalnePodujatia = podujatia;
-        const lat = position.coords.latitude;
-        const lon = position.coords.longitude;
-
-        const vzdialenost = (lat2, lon2) => {
-          const rad = Math.PI / 180;
-          const dLat = (lat2 - lat) * rad;
-          const dLon = (lon2 - lon) * rad;
-          const a = Math.sin(dLat / 2) ** 2 +
-            Math.cos(lat * rad) * Math.cos(lat2 * rad) *
-            Math.sin(dLon / 2) ** 2;
-          return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-        };
-
-        const dnes = new Date().toLocaleDateString('sv-SE');
-
-const blizke = lokalnePodujatia
-  .filter(p => (p.lat ?? p.latitude) != null && (p.lon ?? p.lng ?? p.longitude) != null && String(p.lat ?? p.latitude).trim() !== "" && String(p.lon ?? p.lng ?? p.longitude).trim() !== "")
-  .map(p => ({
-    ...p,
-    lat: Number(p.lat ?? p.latitude),
-    lon: Number(p.lon ?? p.lng ?? p.longitude)
-  }))
-  .filter(p =>
-    p.datum &&
-    p.datum.slice(0, 10) >= dnes &&
-    Number.isFinite(p.lat) &&
-    Number.isFinite(p.lon)
-  )
-  .map(p => ({
-    ...p,
-    km: vzdialenost(p.lat, p.lon)
-  }))
-  .filter(p => p.km <= 50)
-  .sort((a, b) => new Date(a.datum) - new Date(b.datum) || a.km - b.km);
-
-        let zoznam = document.getElementById('nearby-results');
-
-        if (!zoznam) {
-          zoznam = document.createElement('div');
-          zoznam.id = 'nearby-results';
-          button.insertAdjacentElement('afterend', zoznam);
-        }
-
-        zoznam.replaceChildren();
-
-        const nadpis = document.createElement('h3');
-        nadpis.textContent = '📍 ' + (localStorage.getItem('lang') === 'en' ? 'Events within 50 km of you' : 'Akcie do 50 km od vás');
-        zoznam.appendChild(nadpis);
-
-        if (!blizke.length) {
-          const sprava = document.createElement('p');
-          sprava.textContent = 'V načítaných zdrojoch nemáme v okolí do 50 km žiadne nadchádzajúce podujatia s GPS súradnicami. Skúste aj regionálny kalendár AjDnes.sk.';
-          zoznam.appendChild(sprava);
-          const dalsie = document.createElement("a");
-          dalsie.href = "https://www.ajdnes.sk/";
-          dalsie.target = "_blank"; dalsie.rel = "noopener noreferrer";
-          dalsie.textContent = "Vyhľadať ďalšie podujatia na AjDnes.sk →";
-          zoznam.appendChild(dalsie);
-        }
-
-        blizke.forEach(p => {
-  const karta = document.createElement('div');
-  karta.style.cssText = 'background:rgba(0,0,0,.65);padding:16px;margin:12px 0;border-radius:14px;color:white;';
-
-  const nazov = document.createElement('h3');
-  nazov.textContent = p.nazov;
-  karta.appendChild(nazov);
-if (p.obrazok) {
-  const obrazok = document.createElement('img');
-  obrazok.src = p.obrazok;
-  obrazok.alt = p.nazov;
-  obrazok.style.cssText = 'width:100%;border-radius:12px;margin:10px 0;';
-  karta.appendChild(obrazok);
-}
-  const info = document.createElement('p');
-  const datum = new Date(p.datum);
-  info.textContent = `📅 ${datum.toLocaleDateString('sk-SK', {dateStyle:'medium'})}, ${datum.getHours() === 0 && datum.getMinutes() === 0 ? 'Čas neuvedený' : datum.toLocaleTimeString('sk-SK', {hour:'2-digit',minute:'2-digit'})} | 📍 ${p.mesto} | ${p.km.toFixed(1)} km`;
-  karta.appendChild(info);
-const detail = document.createElement('p');
-detail.textContent = (p.popis || (localStorage.getItem('lang') === 'en' ? 'Details about this event are not available yet.' : 'Podrobnosti o podujatí zatiaľ nie sú dostupné.')).replace(/&nbsp;|&#160;/g, ' ').replace(/&amp;/g, '&').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
-detail.style.display = 'none';
-
-const viac = document.createElement('button');
-viac.textContent = localStorage.getItem('lang') === 'en' ? '📖 More about the event' : '📖 Viac o podujatí';
-viac.addEventListener('click', () => {
-  detail.style.display =
-    detail.style.display === 'none' ? 'block' : 'none';
-});
-
-karta.appendChild(viac);
-karta.appendChild(detail);
-  if (p.url) {
-    const odkaz = document.createElement('a');
-    odkaz.href = p.url;
-    odkaz.textContent = '🔗 Zdroj: Pútač.sk';
-    odkaz.target = '_blank';
-    odkaz.rel = 'noopener noreferrer';
-    odkaz.style.color = '#ffd166';
-    karta.appendChild(odkaz);
-  }
-
-  zoznam.appendChild(karta);
-});
-
-        zoznam.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      } catch (error) {
-        alert('Nepodarilo sa načítať podujatia. Skúste to znova.');
-      } finally {
-        button.disabled = false;
-        button.textContent = '📍 Akcie v mojom okolí (do 50 km)';
-      }
-    },
-    () => {
-      button.disabled = false;
-      button.textContent = '📍 Akcie v mojom okolí (do 50 km)';
-      alert('Povoľte prístup k polohe, aby sme mohli nájsť blízke akcie.');
-    },
-    { enableHighAccuracy: false, timeout: 15000 }
-  );
+// Akcie v mojom okolí – GPS alebo mesto
+document.addEventListener('DOMContentLoaded',()=>{
+ const button=document.getElementById('nearby-events'); if(!button)return;
+ const controls=document.createElement('div');controls.style.cssText='display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:12px 0';
+ const label=document.createElement('label');label.textContent='GPS okruh: ';
+ const radius=document.createElement('select');[10,25,50,100].forEach(n=>radius.add(new Option(n+' km',String(n),false,n===50)));label.append(radius);
+ const cityLabel=document.createElement('label');cityLabel.textContent='Mesto alebo obec: ';
+ const city=document.createElement('input');city.placeholder='napr. Levice';city.maxLength=100;cityLabel.append(city);
+ const search=document.createElement('button');search.type='button';search.textContent='Hľadať podľa mesta';
+ controls.append(label,cityLabel,search);button.before(controls);
+ const result=document.createElement('div');result.id='nearby-results';result.setAttribute('role','status');button.after(result);
+ const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+ const sources=()=>Promise.allSettled([nacitajUdalosti(),nacitajBrno()]);
+ const link=(parent,url,title)=>{if(!/^https?:\/\//i.test(url||''))return;const a=document.createElement('a');a.href=url;a.textContent=title;a.target='_blank';a.rel='noopener noreferrer';parent.append(a);};
+ const message=t=>{const p=document.createElement('p');p.textContent=t;result.append(p);};
+ const render=async(position,query)=>{
+ button.disabled=search.disabled=true;result.replaceChildren();message('Načítavam podujatia…');
+ const km=Number(radius.value);
+ try{
+ const loaded=await sources();const all=loaded.flatMap(x=>x.status==='fulfilled'?x.value:[]);
+ const today=new Date().toLocaleDateString('sv-SE');const seen=new Set();
+ const distance=(lat,lon)=>{const rad=Math.PI/180;const a=Math.sin((lat-position.coords.latitude)*rad/2)**2+Math.cos(position.coords.latitude*rad)*Math.cos(lat*rad)*Math.sin((lon-position.coords.longitude)*rad/2)**2;return 6371*2*Math.asin(Math.sqrt(Math.min(1,a)));};
+ const matches=all.filter(p=>p.datum&&String(p.datum).slice(0,10)>=today&&Number.isFinite(Date.parse(p.datum))).flatMap(p=>{
+ if(query)return norm(p.mesto).includes(norm(query))?[{...p,km:null}]:[];
+ if(p.lat==null||p.lon==null||String(p.lat).trim()===''||String(p.lon).trim()==='')return [];
+ const lat=Number(p.lat),lon=Number(p.lon);if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)return [];
+ const d=distance(lat,lon);return d<=km?[{...p,km:d}]:[];
+ }).sort((a,b)=>Date.parse(a.datum)-Date.parse(b.datum)||(a.km||0)-(b.km||0)).filter(p=>{const k=norm(p.nazov)+'|'+String(p.datum).slice(0,10)+'|'+norm(p.mesto);if(seen.has(k))return false;seen.add(k);return true;});
+ result.replaceChildren();const h=document.createElement('h3');h.textContent=query?'Podujatia: '+query:'Akcie do '+km+' km';result.append(h);
+ if(loaded.some(x=>x.status==='rejected'))message('Niektoré zdroje sa nepodarilo načítať. Výsledky nemusia byť úplné.');
+ message(matches.length?'Nájdené podujatia: '+matches.length:'V dostupných zdrojoch sme nenašli zodpovedajúce podujatia. Skúste iné mesto alebo väčší GPS okruh.');
+ for(const p of matches){const card=document.createElement('article');card.style.cssText='padding:14px;margin:10px 0;border:1px solid #aaa;border-radius:12px';const title=document.createElement('h3');title.textContent=p.nazov;const info=document.createElement('p');info.textContent=new Date(p.datum).toLocaleDateString('sk-SK')+' | '+(p.mesto||'')+(p.km===null?'':' | '+p.km.toFixed(1)+' km');card.append(title,info);link(card,p.url,'Zdroj: '+(p.zdroj||'Organizátor'));result.append(card);}
+ const extra=document.createElement('p');link(extra,'https://www.ajdnes.sk/','Ďalšie regionálne podujatia – AjDnes.sk');result.append(extra);
+ }catch(e){result.replaceChildren();message('Podujatia sa nepodarilo načítať. Skúste znova.');}finally{button.disabled=search.disabled=false;}
+ };
+ search.addEventListener('click',()=>{if(city.value.trim())render(null,city.value.trim());else city.focus();});
+ city.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();search.click();}});
+ button.addEventListener('click',()=>{if(!navigator.geolocation){city.focus();return;}button.disabled=true;result.replaceChildren();message('Zisťujem polohu…');navigator.geolocation.getCurrentPosition(p=>render(p,''),()=>{button.disabled=false;result.replaceChildren();message('Poloha nie je dostupná. Zadajte mesto ručne.');city.focus();},{timeout:15000,enableHighAccuracy:false});});
 });
 document.addEventListener('DOMContentLoaded', async () => {
 const podujatia = await nacitajUdalosti();
