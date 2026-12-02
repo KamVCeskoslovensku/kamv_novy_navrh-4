@@ -131,7 +131,7 @@ if (motoList) {
 }
 
   const typeButtons = [...document.querySelectorAll('[data-event-type]')];
-  const patterns = {music:/koncert|hudb|music|festival|opera/,culture:/kultur|divadl|theat|vystav|exhib|kino|film|muze/,sport:/sport|futbal|fotbal|hokej|beh|be h|cyklo|maraton/,moto:/motoriz|motocyk|motokros|motocross|motork|moto|rally|enduro|automobil/,family:/rodin|deti|detsk|family|children|pohad|rozprav/,fair:/jarmok|jarmark|trh|slavnost|hody|fair|vianoc|vanoc|advent|mikulas|market|pout|hodov/,food:/gastro|jedlo|food|vino|pivo|degust|kulin/};
+  const patterns = {music:/koncert|hudb|music|festival|opera/,culture:/kultur|divadl|theat|vystav|exhib|kino|film|muze/,sport:/sport|futbal|fotbal|hokej|beh|be h|cyklo|maraton/,moto:/motoriz|motocyk|motokros|motocross|motork|moto|rally|enduro|automobil/,family:/rodin|deti|detsk|family|children|pohad|rozprav/,fair:/\b(?:jarmok\w*|jarmark\w*|trh\w*|slavnost\w*|hody|hodov\w*|fair|market\w*|pout\w*|mikulas\w*)\b/,food:/gastro|jedlo|food|vino|pivo|degust|kulin/};
   const normalizeEvent = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   const touristPoints=[
     ['Turistika','Štrbské Pleso',49.119,20.063],['Turistika','Pustevny',49.49,18.264],
@@ -312,7 +312,7 @@ if (motoList) {
       for(const [label,items] of groups){const h=document.createElement('h3');h.textContent=label+' ('+items.length+')';h.style.gridColumn='1/-1';list.append(h);for(const {p,km} of items){const card=document.createElement('article');card.className='event-card';const title=document.createElement('h3');title.textContent=p[1];const info=document.createElement('p');info.textContent=p[0]+(km===null?'':' • približne '+km.toFixed(1)+' km');const desc=document.createElement('p');desc.textContent=p[4]||'Pred návštevou overte dostupnosť.';const link=document.createElement('a');link.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p[1]);link.textContent='Mapa a navigácia →';link.target='_blank';link.rel='noopener noreferrer';card.append(title,info,desc,link);list.append(card);void addTouristPhoto(card,p[1]);}}
       return;
     }
-    const matches=podujatia.filter(p=>p.datum&&Number.isFinite(Date.parse(p.datum))&&(country==='all'||(country==='sk'?p.zdroj==='Pútač.sk':['GoToBrno','GoToBrno.cz'].includes(p.zdroj)))&&(type==='all'||patterns[type]?.test(normalizeEvent(p.kategoria+' '+p.nazov)))&&(!what||normalizeEvent([p.nazov,p.kategoria,p.popis].join(' ')).includes(what))&&(!when||String(p.datum).slice(0,10)===when)).map(p=>{
+    const matches=podujatia.filter(p=>p.datum&&Number.isFinite(Date.parse(p.datum))&&(country==='all'||(country==='sk'?p.zdroj==='Pútač.sk':['GoToBrno','GoToBrno.cz'].includes(p.zdroj)))&&(type==='all'||(patterns[type]?.test(normalizeEvent(p.kategoria+' '+p.nazov)) && (type!=='fair'||!(/\b(?:kino|film\w*|divadl\w*|prednask\w*|sport\w*)\b/.test(normalizeEvent(p.kategoria)) && !patterns.fair.test(normalizeEvent(p.nazov))))))&&(!what||normalizeEvent([p.nazov,p.kategoria,p.popis].join(' ')).includes(what))&&(!when||String(p.datum).slice(0,10)===when)).map(p=>{
       let km=null;
       if(center&&p.lat!=null&&p.lon!=null&&String(p.lat).trim()&&String(p.lon).trim()){
         const lat=Number(p.lat),lon=Number(p.lon),rad=Math.PI/180;
