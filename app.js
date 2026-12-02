@@ -176,7 +176,7 @@ if (motoList) {
 
   // Základná reakcia na vyhľadávanie.
   searchButton?.addEventListener('click', () => {
- document.getElementById('nearby-results')?.remove();
+ document.getElementById('nearby-results')?.replaceChildren();
  typeButtons.forEach(b=>b.setAttribute('aria-pressed','false'));
  if(document.getElementById('motoristicke'))document.getElementById('motoristicke').hidden=true;
  if(document.getElementById('event-type-status'))document.getElementById('event-type-status').textContent='Výsledky vyhľadávania';
@@ -192,7 +192,7 @@ let count = 0;
 const najdene = podujatia.filter(p =>
   (!what || (p.nazov + ' ' + p.kategoria + ' ' + p.popis).toLocaleLowerCase('sk').includes(what.toLocaleLowerCase('sk'))) &&
   (!where || (p.mesto + ' ' + p.krajina).toLocaleLowerCase('sk').includes(where.toLocaleLowerCase('sk'))) &&
-(country === 'all' || (country === 'sk' ? p.zdroj === 'Pútač.sk' : p.zdroj === 'GoToBrno')) &&
+(country === 'all' || (country === 'sk' ? p.zdroj === 'Pútač.sk' : ['GoToBrno','GoToBrno.cz'].includes(p.zdroj))) &&
   (!when || p.datum?.slice(0, 10) === when)
 ).sort((a, b) => new Date(a.datum) - new Date(b.datum));
 console.log('Nájdené podujatia:', najdene);
@@ -289,14 +289,13 @@ document.addEventListener('DOMContentLoaded', () => {
 // Akcie v mojom okolí – GPS alebo mesto
 document.addEventListener('DOMContentLoaded',()=>{
  const button=document.getElementById('nearby-events'); if(!button)return;
- const controls=document.createElement('div');controls.style.cssText='display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:12px 0';
- const label=document.createElement('label');label.textContent='GPS okruh: ';
- const radius=document.createElement('select');[10,25,50,100].forEach(n=>radius.add(new Option(n+' km',String(n),false,n===50)));label.append(radius);
- const cityLabel=document.createElement('label');cityLabel.textContent='Mesto alebo obec: ';
- const city=document.createElement('input');city.placeholder='napr. Levice';city.maxLength=100;cityLabel.append(city);
- const search=document.createElement('button');search.type='button';search.textContent='Hľadať podľa mesta';
- controls.append(label,cityLabel,search);button.before(controls);
- const result=document.createElement('div');result.id='nearby-results';result.setAttribute('role','status');button.after(result);
+ const radius=document.getElementById('search-radius');
+ const city=document.getElementById('search-where');
+ const search=document.querySelector('#hlavny-vyhladavac .search-buttons button');
+ if(!radius||!city||!search)return;
+ const updateLabel=()=>{button.textContent='📍 Akcie v mojom okolí (do '+radius.value+' km)';};
+ radius.addEventListener('change',updateLabel);updateLabel();
+ const result=document.createElement('div');result.id='nearby-results';result.setAttribute('role','status');document.getElementById('event-list')?.before(result);
  const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
  const sources=()=>Promise.allSettled([nacitajUdalosti(),nacitajBrno()]);
  const link=(parent,url,title)=>{if(!/^https?:\/\//i.test(url||''))return;const a=document.createElement('a');a.href=url;a.textContent=title;a.target='_blank';a.rel='noopener noreferrer';parent.append(a);};
@@ -319,9 +318,9 @@ document.addEventListener('DOMContentLoaded',()=>{
  message(matches.length?'Nájdené podujatia: '+matches.length:'V dostupných zdrojoch sme nenašli zodpovedajúce podujatia. Skúste iné mesto alebo väčší GPS okruh.');
  for(const p of matches){const card=document.createElement('article');card.style.cssText='padding:14px;margin:10px 0;border:1px solid #aaa;border-radius:12px';const title=document.createElement('h3');title.textContent=p.nazov;const info=document.createElement('p');info.textContent=new Date(p.datum).toLocaleDateString('sk-SK')+' | '+(p.mesto||'')+(p.km===null?'':' | '+p.km.toFixed(1)+' km');card.append(title,info);link(card,p.url,'Zdroj: '+(p.zdroj||'Organizátor'));result.append(card);}
  const extra=document.createElement('p');link(extra,'https://www.ajdnes.sk/','Ďalšie regionálne podujatia – AjDnes.sk');result.append(extra);
- }catch(e){result.replaceChildren();message('Podujatia sa nepodarilo načítať. Skúste znova.');}finally{button.disabled=search.disabled=false;}
+ }catch(e){result.replaceChildren();message('Podujatia sa nepodarilo načítať. Skúste znova.');}finally{button.disabled=search.disabled=false;result.scrollIntoView({behavior:'smooth',block:'start'});}
  };
- search.addEventListener('click',()=>{if(city.value.trim())render(null,city.value.trim());else city.focus();});
+
  city.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();search.click();}});
  button.addEventListener('click',()=>{if(!navigator.geolocation){city.focus();return;}button.disabled=true;result.replaceChildren();message('Zisťujem polohu…');navigator.geolocation.getCurrentPosition(p=>render(p,''),()=>{button.disabled=false;result.replaceChildren();message('Poloha nie je dostupná. Zadajte mesto ručne.');city.focus();},{timeout:15000,enableHighAccuracy:false});});
 });
