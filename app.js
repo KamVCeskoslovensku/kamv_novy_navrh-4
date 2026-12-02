@@ -336,8 +336,16 @@ if (motoList) {
         more.remove();
         for(const p of items.slice(shown,shown+30)){
           const card=document.createElement('article');card.className='event-card';
+          const visual=document.createElement('div');
+          visual.style.cssText='position:relative;overflow:hidden;border-radius:12px;min-height:145px;background:linear-gradient(135deg,#164c43,#387c69);color:white;display:grid;place-items:center;text-align:center;padding:12px';
+          const category=normalizeEvent(p.kategoria+' '+p.nazov);
+          const symbol=/vianoc|vanoc|advent|mikulas/.test(category)?'🎄':patterns.fair.test(category)?'🎡':patterns.music.test(category)?'🎵':patterns.sport.test(category)?'⚽':patterns.moto.test(category)?'🏍️':patterns.family.test(category)?'🎈':patterns.food.test(category)?'🍽️':'🎭';
+          const illustration=document.createElement('div');
+          const emoji=document.createElement('div');emoji.textContent=symbol;emoji.style.fontSize='54px';emoji.setAttribute('aria-hidden','true');
+          const label=document.createElement('small');label.textContent='Ilustračná grafika';
+          illustration.append(emoji,label);visual.append(illustration);card.append(visual);
           const raw=typeof p.obrazok==='string'?p.obrazok:p.obrazok?.url||p.obrazok?.src;
-          if(raw)try{const u=new URL(raw,p.zdroj==='Pútač.sk'?'https://putac.sk/':p.url);if(u.protocol==='https:'){const img=document.createElement('img');img.src=u.href;img.alt=p.nazov||'Podujatie';img.loading='lazy';img.style.cssText='width:100%;max-height:240px;object-fit:contain;border-radius:10px';img.referrerPolicy='no-referrer';img.onerror=()=>img.remove();card.append(img);}}catch{}
+          if(raw)try{const u=new URL(raw,p.zdroj==='Pútač.sk'?'https://putac.sk/':p.url);if(u.protocol==='https:'){const img=document.createElement('img');img.alt=p.nazov||'Podujatie';img.loading='lazy';img.style.cssText='width:100%;max-height:240px;object-fit:contain;border-radius:10px;display:none';img.referrerPolicy='no-referrer';img.onload=()=>{illustration.hidden=true;img.style.display='block';visual.style.padding='0';visual.style.background='transparent';};img.onerror=()=>img.remove();visual.append(img);img.src=u.href;}}catch{}
           const h=document.createElement('h3');h.textContent=p.nazov;card.append(h);
           const info=document.createElement('p');info.textContent=[new Date(p.datum).toLocaleDateString('sk-SK'),p.mesto,p.km===null?'':p.km.toFixed(1)+' km',p.kategoria].filter(Boolean).join(' • ');card.append(info);
           try{const u=new URL(p.url);if(['https:','http:'].includes(u.protocol)){const a=document.createElement('a');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Podrobnosti →';card.append(a);}}catch{}
