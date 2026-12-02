@@ -131,7 +131,7 @@ if (motoList) {
 }
 
   const typeButtons = [...document.querySelectorAll('[data-event-type]')];
-  const patterns = {music:/koncert|hudb|music|festival|opera/,culture:/kultur|divadl|theat|vystav|exhib|kino|film|muze/,sport:/sport|futbal|fotbal|hokej|beh|be h|cyklo|maraton/,moto:/motoriz|motocyk|motokros|motocross|motork|moto|rally|enduro|automobil/,family:/rodin|deti|detsk|family|children|pohad|rozprav/,fair:/jarmok|jarmark|trh|slavnost|hody|fair/,food:/gastro|jedlo|food|vino|pivo|degust|kulin/};
+  const patterns = {music:/koncert|hudb|music|festival|opera/,culture:/kultur|divadl|theat|vystav|exhib|kino|film|muze/,sport:/sport|futbal|fotbal|hokej|beh|be h|cyklo|maraton/,moto:/motoriz|motocyk|motokros|motocross|motork|moto|rally|enduro|automobil/,family:/rodin|deti|detsk|family|children|pohad|rozprav/,fair:/jarmok|jarmark|trh|slavnost|hody|fair|vianoc|vanoc|advent|mikulas|market|pout|hodov/,food:/gastro|jedlo|food|vino|pivo|degust|kulin/};
   const normalizeEvent = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   const touristPoints=[
     ['Turistika','Štrbské Pleso',49.119,20.063],['Turistika','Pustevny',49.49,18.264],
@@ -245,13 +245,13 @@ if (motoList) {
   const czechNames=new Set(['Pustevny','Macocha','Karlštejn','Zoo Praha','Lednice','Hluboká nad Vltavou','Lednický zámok','Hrad Bouzov','Adršpašské skaly','Prachovské skály','Sněžka','Praděd','Lysá hora','Radhošť','Ještěd','Klínovec','Velký Javorník','Říp','Milešovka','Třeboň','Lipno nad Vltavou']);
   let eventRequest=0;
   const cityCache=new Map();
-  async function showEventType(type) {
+  async function showEventType(type, useKeyword=false) {
     const request=++eventRequest;
     const list=document.getElementById('event-list'), status=document.getElementById('event-type-status'), moto=document.getElementById('motoristicke');
     if(!list||!status)return;
     const country=document.getElementById('search-country')?.value||'all';
     const where=document.getElementById('search-where')?.value.trim()||'';
-    const what=normalizeEvent(document.getElementById('search-what')?.value);
+    const what=useKeyword?normalizeEvent(document.getElementById('search-what')?.value):'';
     const when=document.getElementById('search-when')?.value||'';
     const radius=Number(document.getElementById('search-radius')?.value||50);
     typeButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.eventType===type)));
@@ -373,7 +373,7 @@ if (motoList) {
 
   // Základná reakcia na vyhľadávanie.
   searchButton?.addEventListener('click', async () => {
-    await showEventType('all');
+    await showEventType('all',true);
     document.getElementById('podujatia')?.scrollIntoView({behavior:'smooth',block:'start'});
   });
 
