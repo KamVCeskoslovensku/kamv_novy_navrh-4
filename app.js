@@ -95,7 +95,10 @@ try {
   console.error('Chyba načítania podujatí:', error);
 }
   const dnes = new Date().toLocaleDateString('sv-SE');
-const buducePodujatia = podujatia.filter(p => p.datum && new Date(p.datum).getTime() >= new Date().setHours(0, 0, 0, 0));
+// Ručne overené termíny z oficiálnych kalendárov, bez preberania fotografií.
+const regionalne = [["Mikuláš","2026-12-04","Levice","Slávnosti",48.22,18.61,"https://lialevice.sk/kalendar"],["Vianočné mestečko 2026","2026-12-12","Levice","Trhy",48.22,18.61,"https://lialevice.sk/kalendar","2026-12-22"],["2. Adventný koncert – Andrea Zimányiová & Juraj Burian","2026-12-06","Levice","Koncert",48.22,18.61,"https://lialevice.sk/kalendar"],["Nitrianske vianočné mestečko","2026-11-27","Nitra","Trhy",48.31,18.09,"https://nitra.sk/kulturna-ponuka/","2026-12-31"]].map(([nazov,datum,mesto,kategoria,lat,lon,url,koniec])=>({nazov,datum,mesto,kategoria,lat,lon,url,koniec,zdroj:'Regionálny kalendár',obrazok:'',popis:'Termín overte v oficiálnom kalendári.'}));
+for(const p of regionalne){if(!podujatia.some(x=>String(x.nazov).toLowerCase()===p.nazov.toLowerCase()&&String(x.datum).slice(0,10)===p.datum&&x.mesto===p.mesto))podujatia.push(p);}
+const buducePodujatia = podujatia.filter(p => p.datum && String(p.koniec||p.datum).slice(0,10) >= dnes);
   podujatia = [...buducePodujatia].sort((a, b) => new Date(a.datum) - new Date(b.datum)).concat(motoristickePodujatia);
   
 const motoAkcie = podujatia.filter(p =>
@@ -312,7 +315,7 @@ if (motoList) {
       for(const [label,items] of groups){const h=document.createElement('h3');h.textContent=label+' ('+items.length+')';h.style.gridColumn='1/-1';list.append(h);for(const {p,km} of items){const card=document.createElement('article');card.className='event-card';const title=document.createElement('h3');title.textContent=p[1];const info=document.createElement('p');info.textContent=p[0]+(km===null?'':' • približne '+km.toFixed(1)+' km');const desc=document.createElement('p');desc.textContent=p[4]||'Pred návštevou overte dostupnosť.';const link=document.createElement('a');link.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p[1]);link.textContent='Mapa a navigácia →';link.target='_blank';link.rel='noopener noreferrer';card.append(title,info,desc,link);list.append(card);void addTouristPhoto(card,p[1]);}}
       return;
     }
-    const matches=podujatia.filter(p=>p.datum&&Number.isFinite(Date.parse(p.datum))&&(country==='all'||(country==='sk'?p.zdroj==='Pútač.sk':['GoToBrno','GoToBrno.cz'].includes(p.zdroj)))&&(type==='all'||(patterns[type]?.test(normalizeEvent(p.kategoria+' '+p.nazov)) && (type!=='fair'||!(/\b(?:kino|film\w*|divadl\w*|prednask\w*|sport\w*)\b/.test(normalizeEvent(p.kategoria)) && !patterns.fair.test(normalizeEvent(p.nazov))))))&&(!what||normalizeEvent([p.nazov,p.kategoria,p.popis].join(' ')).includes(what))&&(!when||String(p.datum).slice(0,10)===when)).map(p=>{
+    const matches=podujatia.filter(p=>p.datum&&Number.isFinite(Date.parse(p.datum))&&(country==='all'||(country==='sk'?['Pútač.sk','Regionálny kalendár'].includes(p.zdroj):['GoToBrno','GoToBrno.cz'].includes(p.zdroj)))&&(type==='all'||(patterns[type]?.test(normalizeEvent(p.kategoria+' '+p.nazov)) && (type!=='fair'||!(/\b(?:kino|film\w*|divadl\w*|prednask\w*|sport\w*)\b/.test(normalizeEvent(p.kategoria)) && !patterns.fair.test(normalizeEvent(p.nazov))))))&&(!what||normalizeEvent([p.nazov,p.kategoria,p.popis].join(' ')).includes(what))&&(!when||(String(p.datum).slice(0,10)<=when&&String(p.koniec||p.datum).slice(0,10)>=when))).map(p=>{
       let km=null;
       if(center&&p.lat!=null&&p.lon!=null&&String(p.lat).trim()&&String(p.lon).trim()){
         const lat=Number(p.lat),lon=Number(p.lon),rad=Math.PI/180;
