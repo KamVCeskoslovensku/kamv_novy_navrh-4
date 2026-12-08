@@ -302,7 +302,9 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 (() => {
- const country = new URLSearchParams(location.search).get('country');
+ const params = new URLSearchParams(location.search);
+ const country = params.get('country');
+ if(params.get('fromapp')==='nearby' && ['10','25','50','100'].includes(params.get('radius'))) document.getElementById('search-radius').value=params.get('radius');
  if (['sk','cz'].includes(country)) document.getElementById('search-country').value = country;
 })();
 </script>
