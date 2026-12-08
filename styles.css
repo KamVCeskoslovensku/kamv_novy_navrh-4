@@ -570,3 +570,55 @@ html {
     display: none !important;
   }
 }
+
+
+/* Desktop search: preserve the existing mobile layout. */
+@media (min-width: 769px) {
+  .hero-photo #hlavny-vyhladavac {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 14px;
+    width: 100%;
+    max-width: 850px;
+    padding: 0;
+  }
+  .hero-photo #hlavny-vyhladavac > input,
+  .hero-photo #hlavny-vyhladavac > select,
+  .hero-photo #search-when {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 52px;
+    padding: 12px 16px;
+    margin: 0;
+    border: 1px solid #dce8df;
+    border-radius: 12px;
+    background: #fff;
+    color: #173b38;
+    font-size: 16px;
+  }
+  .hero-photo #hlavny-vyhladavac > div {
+    grid-column: 1 / -1;
+    min-width: 0;
+    width: 100%;
+    padding: 0;
+  }
+  .hero-photo #datum-popis { margin: 0; color: #fff; }
+  .hero-photo #hlavny-vyhladavac .search-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .hero-photo #hlavny-vyhladavac .search-buttons > button {
+    width: 100%;
+    min-height: 52px;
+    margin: 0;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: #e8b85d;
+    color: #173b38;
+    font-weight: 700;
+    font-size: 16px;
+  }
+}
