@@ -626,6 +626,6 @@ html {
 /* Desktop hero: frame the upper part of the original photo. */
 @media (min-width: 769px) {
   .hero-photo:has(#hlavny-vyhladavac) {
-    background-position: center top !important;
+    background-position: center 25% !important;
   }
 }
