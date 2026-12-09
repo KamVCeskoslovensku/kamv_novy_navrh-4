@@ -248,10 +248,10 @@ if (motoList) {
 ["Hrady","Nitriansky hrad",48.318,18.087]];
   const localSlovakNames=new Set(["Levický hrad","Vápnik – Šiklóš","Margita-Ilona","Santovka","Hrad Gýmeš","Počúvadlianske jazero","Skalné obydlia Brhlovce","Hrad Hrušov","Arborétum Mlyňany","Nitriansky hrad","Sitno","Zobor","Štrbské Pleso","Hrebienok","Oravský hrad","Spišský hrad","Bojnický zámok","Trenčiansky hrad","Hrad Devín","Slovenský raj – Podlesok","Donovaly","Jánošíkove diery","Šútovský vodopád","Súľovské skaly","Demänovská jaskyňa slobody","Veľký Rozsutec","Veľký Kriváň","Kráľova hoľa","Chopok","Ďumbier","Liptovská Mara","Vodné dielo Žilina","Dunajská hrádza – Gabčíkovo"]);
   const czechNames=new Set(['Pustevny','Macocha','Karlštejn','Zoo Praha','Lednice','Hluboká nad Vltavou','Lednický zámok','Hrad Bouzov','Adršpašské skaly','Prachovské skály','Sněžka','Praděd','Lysá hora','Radhošť','Ještěd','Klínovec','Velký Javorník','Říp','Milešovka','Třeboň','Lipno nad Vltavou']);
-  let eventRequest=0;
+  let eventRequest=0, gpsCenter=null, gpsMode=false, gpsPending=false, activeType="all";
   const cityCache=new Map();
   async function showEventType(type, useKeyword=false) {
-    const request=++eventRequest;
+    const request=++eventRequest; activeType=type;
     const list=document.getElementById('event-list'), status=document.getElementById('event-type-status'), moto=document.getElementById('motoristicke');
     if(!list||!status)return;
     const country=document.getElementById('search-country')?.value||'all';
@@ -260,12 +260,13 @@ if (motoList) {
     const when=document.getElementById('search-when')?.value||'';
     const radius=Number(document.getElementById('search-radius')?.value||50);
     typeButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.eventType===type)));
-    if(moto)moto.hidden=type!=='moto'||country!=='all'||!!where;
+    if(moto)moto.hidden=type!=='moto'||country!=='all'||!!where||gpsMode;
     document.getElementById('nearby-results')?.replaceChildren();
     document.getElementById('search-result')?.remove();
     list.replaceChildren();status.textContent='Vyhľadávam podujatia…';
-    let center=null;
-    if(where){
+    let center=gpsMode?gpsCenter:null;
+    if(gpsMode&&!center){status.textContent=gpsPending?'Zisťujem aktuálnu polohu…':'Poloha nie je dostupná. Povoľ GPS a skús znova.';return;}
+    if(where&&!gpsMode){
       const key=country+'|'+normalizeEvent(where);
       try{
         if(cityCache.has(key))center=cityCache.get(key);
@@ -306,7 +307,7 @@ if (motoList) {
       }catch{}
     }
     const placeQuery=/^(turistik\w*|vylet\w*|prirod\w*|hrad\w*|zam\w*|kupalis\w*|kupan\w*|vyhliad\w*|rozhled\w*|rozhlad\w*|cykl\w*)$/.test(what.trim());
-    if(placeQuery && type==='all'){
+    if(placeQuery && type==='all'&&!gpsMode){
       const broad=/^(turistik|vylet)/.test(what);
       const kind=/^(hrad|zam)/.test(what)?'Hrady':/^(kupalis|kupan)/.test(what)?'Kúpanie':/^cykl/.test(what)?'Cyklistika':/^prirod/.test(what)?'Príroda':'Turistika';
       const places=touristPoints.filter(p=>(broad?['Turistika','Príroda','Hrady','Kúpanie','Kultúra','Rodina'].includes(p[0]):p[0]===kind)&& (country==='all'||(country==='sk'&&localSlovakNames.has(p[1])||country==='cz'&&czechNames.has(p[1])))).map(p=>{
@@ -317,7 +318,7 @@ if (motoList) {
       for(const [label,items] of groups){const h=document.createElement('h3');h.textContent=label+' ('+items.length+')';h.style.gridColumn='1/-1';list.append(h);for(const {p,km} of items){const card=document.createElement('article');card.className='event-card';const title=document.createElement('h3');title.textContent=p[1];const info=document.createElement('p');info.textContent=p[0]+(km===null?'':' • približne '+km.toFixed(1)+' km');const desc=document.createElement('p');desc.textContent=p[4]||'Pred návštevou overte dostupnosť.';const link=document.createElement('a');link.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p[1]);link.textContent='Mapa a navigácia →';link.target='_blank';link.rel='noopener noreferrer';card.append(title,info,desc,link);list.append(card);void addTouristPhoto(card,p[1]);}}
       return;
     }
-    const matches=podujatia.filter(p=>p.datum&&Number.isFinite(Date.parse(p.datum))&&(country==='all'||(country==='sk'?['Pútač.sk','Regionálny kalendár'].includes(p.zdroj):['GoToBrno','GoToBrno.cz','Visit Ostrava'].includes(p.zdroj)))&&(type==='all'||(patterns[type]?.test(normalizeEvent(p.kategoria+' '+p.nazov)) && (type!=='fair'||!(/\b(?:kino|film\w*|divadl\w*|prednask\w*|sport\w*)\b/.test(normalizeEvent(p.kategoria)) && !patterns.fair.test(normalizeEvent(p.nazov))))))&&(!what||normalizeEvent([p.nazov,p.kategoria,p.popis].join(' ')).includes(what))&&(!when||(String(p.datum).slice(0,10)<=when&&String(p.koniec||p.datum).slice(0,10)>=when))).map(p=>{
+    let matches=podujatia.filter(p=>p.datum&&Number.isFinite(Date.parse(p.datum))&&(country==='all'||(country==='sk'?['Pútač.sk','Regionálny kalendár'].includes(p.zdroj):['GoToBrno','GoToBrno.cz','Visit Ostrava'].includes(p.zdroj)))&&(type==='all'||(patterns[type]?.test(normalizeEvent(p.kategoria+' '+p.nazov)) && (type!=='fair'||!(/\b(?:kino|film\w*|divadl\w*|prednask\w*|sport\w*)\b/.test(normalizeEvent(p.kategoria)) && !patterns.fair.test(normalizeEvent(p.nazov))))))&&(!what||normalizeEvent([p.nazov,p.kategoria,p.popis].join(' ')).includes(what))&&(!when||(String(p.datum).slice(0,10)<=when&&String(p.koniec||p.datum).slice(0,10)>=when))).map(p=>{
       let km=null;
       if(center&&p.lat!=null&&p.lon!=null&&String(p.lat).trim()&&String(p.lon).trim()){
         const lat=Number(p.lat),lon=Number(p.lon),rad=Math.PI/180;
@@ -328,7 +329,8 @@ if (motoList) {
       }
       return {...p,km};
     }).filter(p=>!where||center||normalizeEvent(p.mesto).includes(normalizeEvent(where))).sort((a,b)=>(a.km??Infinity)-(b.km??Infinity)||Date.parse(a.datum)-Date.parse(b.datum));
-    status.textContent=(where&&!center?'Mesto sa nepodarilo lokalizovať. Zobrazujem iba zhodu názvu mesta. ':'')+'Nájdené podujatia: '+matches.length+(center?' • vzdialenosť vzdušnou čiarou od '+center.name:'');
+    if(gpsMode)matches=matches.filter(p=>Number.isFinite(p.km)&&p.km<=radius);
+    status.textContent=(gpsMode?'Do '+radius+' km od tvojej polohy • ':'')+(where&&!center?'Mesto sa nepodarilo lokalizovať. Zobrazujem iba zhodu názvu mesta. ':'')+'Nájdené podujatia: '+matches.length+(center?' • vzdialenosť vzdušnou čiarou od '+center.name:'');
     function appendGroup(label,items){
       if(label){const heading=document.createElement('h3');heading.textContent=label+' ('+items.length+')';heading.style.gridColumn='1/-1';list.append(heading);}
       if(!items.length){const empty=document.createElement('p');empty.textContent='V dostupných zdrojoch nie sú podujatia.';list.append(empty);return;}
@@ -357,9 +359,25 @@ if (motoList) {
       }
       const group=document.createElement('div');group.style.cssText='grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px';list.append(group);more.onclick=batch;batch();
     }
-    if(center){appendGroup('Do '+radius+' km',matches.filter(p=>p.km!==null&&p.km<=radius));appendGroup(radius+'+ km – vzdialenejšie podujatia',matches.filter(p=>p.km!==null&&p.km>radius));const unknown=matches.filter(p=>p.km===null&&normalizeEvent(p.mesto).includes(normalizeEvent(where)));if(unknown.length)appendGroup('V meste – vzdialenosť neznáma',unknown);}
+    if(gpsMode){appendGroup('Do '+radius+' km',matches);}
+    else if(center){appendGroup('Do '+radius+' km',matches.filter(p=>p.km!==null&&p.km<=radius));appendGroup(radius+'+ km – vzdialenejšie podujatia',matches.filter(p=>p.km!==null&&p.km>radius));const unknown=matches.filter(p=>p.km===null&&normalizeEvent(p.mesto).includes(normalizeEvent(where)));if(unknown.length)appendGroup('V meste – vzdialenosť neznáma',unknown);}
     else appendGroup('',matches);
   }
+  const gpsButton=document.getElementById('nearby-events'), gpsRadius=document.getElementById('search-radius');
+  function updateGpsLabel(){if(gpsButton)gpsButton.textContent='📍 Akcie v mojom okolí (do '+gpsRadius.value+' km)';}
+  updateGpsLabel();
+  gpsRadius?.addEventListener('change',()=>{updateGpsLabel();if(gpsMode)showEventType(activeType);});
+  document.getElementById('search-country')?.addEventListener('change',()=>{if(gpsMode)showEventType(activeType);});
+  gpsButton?.addEventListener('click',()=>{
+    gpsMode=true;gpsCenter=null;gpsPending=true;gpsButton.disabled=true;
+    document.getElementById('search-where').value='';
+    showEventType(activeType);
+    document.getElementById('podujatia')?.scrollIntoView({behavior:'smooth'});
+    const fail=()=>{gpsPending=false;gpsButton.disabled=false;showEventType(activeType);};
+    if(!navigator.geolocation){fail();return;}
+    navigator.geolocation.getCurrentPosition(p=>{gpsPending=false;gpsButton.disabled=false;if(!gpsMode)return;gpsCenter={latitude:p.coords.latitude,longitude:p.coords.longitude,name:'tvojej polohy'};showEventType(activeType);},fail,{timeout:15000,maximumAge:60000});
+  });
+  document.getElementById('search-where')?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchButton?.click();}});
   typeButtons.forEach(b=>b.addEventListener('click',()=>showEventType(b.dataset.eventType)));
   document.querySelector('#podujatia .section-title a')?.addEventListener('click',()=>showEventType('all'));
   function revealMoto(){if(location.hash==='#motoristicke')showEventType('moto');}
@@ -386,7 +404,7 @@ if (motoList) {
 
   // Základná reakcia na vyhľadávanie.
   searchButton?.addEventListener('click', async () => {
-    await showEventType('all',true);
+    gpsMode=false;gpsCenter=null;await showEventType('all',true);
     document.getElementById('podujatia')?.scrollIntoView({behavior:'smooth',block:'start'});
   });
 
@@ -428,47 +446,6 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 
-// Akcie v mojom okolí – GPS alebo mesto
-document.addEventListener('DOMContentLoaded',()=>{
- const button=document.getElementById('nearby-events'); if(!button)return;
- const radius=document.getElementById('search-radius');
- const city=document.getElementById('search-where');
- const search=document.querySelector('#hlavny-vyhladavac .search-buttons button');
- if(!radius||!city||!search)return;
- const updateLabel=()=>{button.textContent='📍 Akcie v mojom okolí (do '+radius.value+' km)';};
- radius.addEventListener('change',updateLabel);updateLabel();
- const result=document.createElement('div');result.id='nearby-results';result.setAttribute('role','status');document.getElementById('event-list')?.before(result);
- const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
- const sources=()=>Promise.allSettled([nacitajUdalosti(),nacitajBrno()]);
- const link=(parent,url,title)=>{if(!/^https?:\/\//i.test(url||''))return;const a=document.createElement('a');a.href=url;a.textContent=title;a.target='_blank';a.rel='noopener noreferrer';parent.append(a);};
- const message=t=>{const p=document.createElement('p');p.textContent=t;result.append(p);};
- const render=async(position,query)=>{
- button.disabled=search.disabled=true;result.replaceChildren();message('Načítavam podujatia…');
- const km=Number(radius.value);
- try{
- const loaded=await sources();const all=loaded.flatMap(x=>x.status==='fulfilled'?x.value:[]);
- const today=new Date().toLocaleDateString('sv-SE');const seen=new Set();
- const distance=(lat,lon)=>{const rad=Math.PI/180;const a=Math.sin((lat-position.coords.latitude)*rad/2)**2+Math.cos(position.coords.latitude*rad)*Math.cos(lat*rad)*Math.sin((lon-position.coords.longitude)*rad/2)**2;return 6371*2*Math.asin(Math.sqrt(Math.min(1,a)));};
- const selectedCountry=document.getElementById('search-country')?.value||'all';
- const matches=all.filter(p=>(selectedCountry==='all'||(selectedCountry==='sk'?p.zdroj==='Pútač.sk':['GoToBrno.cz','Visit Ostrava'].includes(p.zdroj)))&&p.datum&&String(p.datum).slice(0,10)>=today&&Number.isFinite(Date.parse(p.datum))).flatMap(p=>{
- if(query)return norm(p.mesto).includes(norm(query))?[{...p,km:null}]:[];
- if(p.lat==null||p.lon==null||String(p.lat).trim()===''||String(p.lon).trim()==='')return [];
- const lat=Number(p.lat),lon=Number(p.lon);if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)return [];
- const d=distance(lat,lon);return [{...p,km:d}];
- }).sort((a,b)=>(a.km||0)-(b.km||0)||Date.parse(a.datum)-Date.parse(b.datum)).filter(p=>{const k=norm(p.nazov)+'|'+String(p.datum).slice(0,10)+'|'+norm(p.mesto);if(seen.has(k))return false;seen.add(k);return true;});
- document.getElementById('event-list')?.replaceChildren();document.getElementById('event-type-status').textContent='Výsledky podľa polohy';result.replaceChildren();const h=document.createElement('h3');h.textContent=query?'Podujatia: '+query:'Akcie do '+km+' km';result.append(h);
- if(loaded.some(x=>x.status==='rejected'))message('Niektoré zdroje sa nepodarilo načítať. Výsledky nemusia byť úplné.');
- message(matches.length?'Nájdené podujatia: '+matches.length:'V dostupných zdrojoch sme nenašli zodpovedajúce podujatia. Skúste iné mesto alebo väčší GPS okruh.');
- let farHeading=false;for(const p of matches){if(p.km!==null&&p.km>km&&!farHeading){message(km+'+ km – vzdialenejšie podujatia');farHeading=true;}const card=document.createElement('article');card.style.cssText='padding:14px;margin:10px 0;border:1px solid #aaa;border-radius:12px';const title=document.createElement('h3');title.textContent=p.nazov;const info=document.createElement('p');info.textContent=new Date(p.datum).toLocaleDateString('sk-SK')+' | '+(p.mesto||'')+(p.km===null?'':' | '+p.km.toFixed(1)+' km');const raw=typeof p.obrazok==='string'?p.obrazok:p.obrazok?.url||p.obrazok?.src;
- if(raw){try{const u=new URL(raw,p.zdroj==='Pútač.sk'?'https://putac.sk/':p.url);if(u.protocol==='https:'){const img=document.createElement('img');img.src=u.href;img.alt=p.nazov||'Podujatie';img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';img.style.cssText='display:block;width:100%;max-height:300px;object-fit:contain;background:#eef3ed;border-radius:10px;margin-bottom:12px';img.addEventListener('error',()=>img.remove(),{once:true});card.append(img);}}catch{}}
- card.append(title,info);link(card,p.url,'Zdroj: '+(p.zdroj||'Organizátor'));result.append(card);}
- const extra=document.createElement('p');link(extra,'https://www.ajdnes.sk/','Ďalšie regionálne podujatia – AjDnes.sk');result.append(extra);
- }catch(e){result.replaceChildren();message('Podujatia sa nepodarilo načítať. Skúste znova.');}finally{button.disabled=search.disabled=false;result.scrollIntoView({behavior:'smooth',block:'start'});}
- };
-
- city.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();search.click();}});
- button.addEventListener('click',()=>{if(!navigator.geolocation){city.focus();return;}button.disabled=true;result.replaceChildren();message('Zisťujem polohu…');navigator.geolocation.getCurrentPosition(p=>render(p,''),()=>{button.disabled=false;result.replaceChildren();message('Poloha nie je dostupná. Zadajte mesto ručne.');city.focus();},{timeout:15000,enableHighAccuracy:false});});
-});
 document.addEventListener('DOMContentLoaded', async () => {
 const podujatia = await nacitajUdalosti();
   try {
