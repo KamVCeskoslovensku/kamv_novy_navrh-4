@@ -44,6 +44,13 @@ async function identify() {
   if (user?.is_anonymous) clearSession();
 }
 
+for (const link of document.querySelectorAll('[data-upload]')) {
+  link.addEventListener('click', () => {
+    const field = user ? form.elements[link.dataset.upload] : login.elements.email;
+    if (!field.closest('[hidden]')) requestAnimationFrame(() => field.focus({ preventScroll: true }));
+  });
+}
+
 async function loadMine() {
   const list = byId('community-posts');
   const response = await api.request(collection + '?user_id=eq.' + user.id + '&order=created_at.desc&limit=50');
@@ -85,7 +92,14 @@ async function vote(button, post, photo) {
 async function loadGallery() {
   const posts = await api.rpc('gallery', { page_offset: galleryOffset });
   if (!galleryOffset) gallery.replaceChildren();
-  if (!posts.length && !galleryOffset) gallery.append(node('p', 'V galérii zatiaľ nie sú schválené príspevky.'));
+  if (!posts.length && !galleryOffset) {
+    gallery.append(node('p', 'Hlasovanie sa začne, keď bude v galérii schválená fotografia.'));
+  } else if (!galleryOffset && !user) {
+    const prompt = node('p');
+    const signIn = node('a', 'Prihlásiť sa a hlasovať', { href: '#pridat' });
+    prompt.append(signIn);
+    gallery.append(prompt);
+  }
   const cards = await Promise.all(posts.map(async post => {
     const card = node('article');
     card.append(node('h3', post.place), node('p', post.country + ' · ' + post.author),
@@ -266,5 +280,6 @@ try {
   if (results[2]?.status === 'rejected') byId('community-posts').textContent = 'Príspevky sa nepodarilo načítať.';
 } catch (error) {
   login.hidden = true;
+  gallery.textContent = 'Galériu sa nepodarilo načítať.';
   report(error.message);
 }
