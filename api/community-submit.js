@@ -3,7 +3,7 @@ const { promisify } = require('node:util');
 const { mkdtemp, rm, writeFile } = require('node:fs/promises');
 const { tmpdir } = require('node:os');
 const { join } = require('node:path');
-const ffprobe = require('ffprobe-static').path;
+const ffprobe = require('@derhuerst/ffprobe-static');
 
 const probe = promisify(execFile);
 const megabyte = 1_000_000;
@@ -88,9 +88,11 @@ module.exports = async function submit(req, res) {
       const file = await request('/storage/v1/object/authenticated/' + bucket + '/' + id + '/' + slot, { headers });
       await verifyFile(file, join(directory, String(slot)), slot === 'video');
     }
+    const serviceHeaders = { apikey: secret, 'Content-Type': 'application/json' };
+    if (!secret.startsWith('sb_secret_')) serviceHeaders.Authorization = 'Bearer ' + secret;
     const result = await request('/rest/v1/rpc/community_submit', {
       method: 'POST',
-      headers: { apikey: secret, Authorization: 'Bearer ' + secret, 'Content-Type': 'application/json' },
+      headers: serviceHeaders,
       body: JSON.stringify({ post_id: id, submitter: user.id })
     });
     if (!result.ok) throw Error('Príspevok sa nepodarilo odoslať na schválenie.');

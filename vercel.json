@@ -1,12 +1,14 @@
 {
   "functions": {
     "api/community-submit.js": {
-      "includeFiles": "node_modules/ffprobe-static/bin/linux/x64/ffprobe",
-      "excludeFiles": "node_modules/ffprobe-static/bin/{darwin,win32,linux/{arm,arm64,ia32}}/**",
+      "includeFiles": "node_modules/@derhuerst/ffprobe-static/ffprobe",
       "maxDuration": 60
     }
   },
   "rewrites": [
-    { "source": "/app/komunita.html", "destination": "/komunita.html" }
+    {
+      "source": "/app/komunita.html",
+      "destination": "/komunita.html"
+    }
   ]
 }
