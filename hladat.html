@@ -95,7 +95,8 @@
      <div class="search-actions-qr">
        <div class="search-buttons">
         <button>Hľadať</button>
-      <button type="button" id="nearby-events">📍 Akcie v mojom okolí (do 50 km)</button>  
+      <button type="button" id="nearby-events">📍 Akcie v mojom okolí (do 50 km)</button>
+      <a href="#eva" style="display:block;text-align:center;padding:12px;border-radius:12px;background:#fff;color:#183a2e;font-weight:700">Opýtaj sa Evy ↓</a>
       </div>
 
 </div>
@@ -110,6 +111,17 @@
 
 
 
+<section class="content-section" id="eva" aria-labelledby="eva-title">
+  <div class="section-title"><h2 id="eva-title">Eva, virtuálna sprievodkyňa</h2></div>
+  <div style="background:#fff;border:1px solid #d5e2d7;border-radius:16px;padding:16px;max-width:640px;margin:auto">
+    <button type="button" id="eva-photo-talk" aria-label="Spustiť hlas Evy" style="border:0;background:transparent;padding:0">
+      <img src="/app/2F0FBC17-6356-46B9-A966-58672758860F.png" alt="Eva" width="200" loading="lazy" style="max-width:100%;height:auto;border-radius:12px">
+    </button>
+    <div><button type="button" id="eva-talk">🔊 Vypočuj si Evu</button></div>
+    <p id="eva-voice-status" role="status" hidden></p>
+  </div>
+</section>
+<video id="eva-audio" src="/app/Eva%20%E2%80%93%20KamVC%CC%8Ceskoslovensku%20%E2%80%93%20opravena%CC%81%20vy%CC%81slovnost%CC%8C.mp4" preload="none" playsinline hidden style="width:100%;border-radius:16px;display:none"></video>
 <section class="content-section" id="podujatia">
   <div class="section-title">
     <h2>Najbližšie podujatia</h2>
@@ -302,11 +314,14 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 (() => {
- const country = new URLSearchParams(location.search).get('country');
+ const params = new URLSearchParams(location.search);
+ const country = params.get('country');
+ if(params.get('fromapp')==='nearby' && ['10','25','50','100'].includes(params.get('radius'))) document.getElementById('search-radius').value=params.get('radius');
  if (['sk','cz'].includes(country)) document.getElementById('search-country').value = country;
 })();
 </script>
 <script src="app.js"></script>
+<script src="eva.js"></script>
   <script>
 const lang = new URLSearchParams(location.search).get('lang') || 'sk';
 
@@ -503,5 +518,5 @@ zobrazZaujmy();
  function openSaved(){if(location.hash==='#moje-vylety')document.getElementById('saved-trip-panel').open=true;}window.addEventListener('hashchange',openSaved);openSaved();
 })();
 </script>
-<script>(()=>{function openTip(){const id=location.hash.slice(1);if(/^inspiracia-[1-6]$/.test(id)){const d=document.getElementById(id);if(d){d.open=true;d.scrollIntoView({block:'start'});}}}window.addEventListener('hashchange',openTip);openTip();})();</script><script>(()=>{const trips=[["Vodopád Skok","sk","walk","#trasy-1"],["Smrekovica – Rakytov","sk","walk","rakytov.html"],["Ťatliakovo jazero","sk","walk","tatliakovo-jazero.html"],["Adršpašské skály","cz","walk","#inspiracia-1"],["Cyklokorytnička","sk","bike","#inspiracia-6"],["Třeboň","cz","bike","#inspiracia-6"],["Kubova Huť","cz","train","kubova-hut.html"],["Oravský hrad","sk","castle","#inspiracia-2"],["Karlštejn","cz","castle","#inspiracia-2"],["Šturec","sk","moto","#moto"],["Čertovica","sk","moto","#moto"],["Červenohorské sedlo","cz","moto","#moto"]];document.querySelectorAll('#turistika-so-psom [data-dog-country]').forEach(group=>group.querySelectorAll('article h3').forEach(h=>trips.push([h.textContent,group.dataset.dogCountry,'dog','#turistika-so-psom'])));for(const country of ['sk','cz'])trips.push([country==='sk'?'Prírodné kúpanie – Slovensko':'Prírodné kúpanie – Česko',country,'bath','#prirodne-kupanie']);document.getElementById('qp-find').addEventListener('click',()=>{const country=document.getElementById('qp-country').value,type=document.getElementById('qp-type').value,out=document.getElementById('qp-results');out.replaceChildren();const matches=trips.filter(t=>(!country||t[1]===country)&&(!type||t[2]===type));if(!matches.length){out.textContent='Zatiaľ nemáme tip pre túto kombináciu. Skús iný výber.';return;}for(const t of matches){const a=document.createElement('a');a.href=t[3];a.textContent=(t[1]==='sk'?'🇸🇰 ':'🇨🇿 ')+t[0]+' →';if(t[2]==='dog')a.addEventListener('click',()=>{const country=document.getElementById('dog-country'),query=document.getElementById('dog-query');country.value=t[1];query.value=t[0];query.dispatchEvent(new Event('input'));});if(t[2]==='bath')a.addEventListener('click',()=>{const country=document.getElementById('bath-country');country.value=t[1];country.dispatchEvent(new Event('change'));});out.append(a);}});})();</script><script>(()=>{const panel=document.getElementById('moto-panel');function openMoto(){if(location.hash==='#moto'||location.hash==='#pridat-mototrasu'||location.hash==='#formular-mototrasy')panel.open=true;}window.addEventListener('hashchange',openMoto);document.querySelectorAll('a[href="#moto"]').forEach(a=>a.addEventListener('click',()=>{panel.open=true;}));openMoto();})();</script><script>(()=>{function openRegion(hash){if(!/^#trasy-[1-6]$/.test(hash))return;const section=document.getElementById(hash.slice(1));const panel=section?.querySelector('.region-panel');if(panel)panel.open=true;}document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(a)openRegion(a.getAttribute('href'));});window.addEventListener('hashchange',()=>openRegion(location.hash));openRegion(location.hash);})();</script></body>
+<script>(()=>{function openTip(){const id=location.hash.slice(1);if(/^inspiracia-[1-6]$/.test(id)){const d=document.getElementById(id);if(d){d.open=true;d.scrollIntoView({block:'start'});}}}window.addEventListener('hashchange',openTip);openTip();})();</script><script>(()=>{const trips=[["Vodopád Skok","sk","walk","#trasy-1"],["Smrekovica – Rakytov","sk","walk","rakytov.html"],["Ťatliakovo jazero","sk","walk","tatliakovo-jazero.html"],["Adršpašské skály","cz","walk","#inspiracia-1"],["Cyklokorytnička","sk","bike","#inspiracia-6"],["Třeboň","cz","bike","#inspiracia-6"],["Kubova Huť","cz","train","kubova-hut.html"],["Oravský hrad","sk","castle","#inspiracia-2"],["Karlštejn","cz","castle","#inspiracia-2"],["Šturec","sk","moto","#moto"],["Čertovica","sk","moto","#moto"],["Červenohorské sedlo","cz","moto","#moto"]];document.querySelectorAll('#turistika-so-psom [data-dog-country]').forEach(group=>group.querySelectorAll('article h3').forEach(h=>trips.push([h.textContent,group.dataset.dogCountry,'dog','#turistika-so-psom'])));for(const country of ['sk','cz'])trips.push([country==='sk'?'Prírodné kúpanie – Slovensko':'Prírodné kúpanie – Česko',country,'bath','#prirodne-kupanie']);document.getElementById('qp-find').addEventListener('click',()=>{const country=document.getElementById('qp-country').value,type=document.getElementById('qp-type').value,out=document.getElementById('qp-results');out.replaceChildren();const matches=trips.filter(t=>(!country||t[1]===country)&&(!type||t[2]===type));if(!matches.length){out.textContent='Zatiaľ nemáme tip pre túto kombináciu. Skús iný výber.';return;}for(const t of matches){const a=document.createElement('a');a.href=t[3];a.textContent=(t[1]==='sk'?'🇸🇰 ':'🇨🇿 ')+t[0]+' →';if(t[2]==='dog')a.addEventListener('click',()=>{const country=document.getElementById('dog-country'),query=document.getElementById('dog-query');country.value=t[1];query.value=t[0];query.dispatchEvent(new Event('input'));});if(t[2]==='bath')a.addEventListener('click',()=>{const country=document.getElementById('bath-country');country.value=t[1];country.dispatchEvent(new Event('change'));});out.append(a);}});})();</script><script>(()=>{const panel=document.getElementById('moto-panel');function openMoto(){if(location.hash==='#moto'||location.hash==='#pridat-mototrasu'||location.hash==='#formular-mototrasy')panel.open=true;}window.addEventListener('hashchange',openMoto);document.querySelectorAll('a[href="#moto"]').forEach(a=>a.addEventListener('click',()=>{panel.open=true;}));openMoto();})();</script><script>(()=>{function openRegion(hash){if(!/^#trasy-[1-6]$/.test(hash))return;const section=document.getElementById(hash.slice(1));const panel=section?.querySelector('.region-panel');if(panel)panel.open=true;}document.addEventListener('click',e=>{const a=e.target.closest('a[href]');if(a)openRegion(a.getAttribute('href'));});window.addEventListener('hashchange',()=>openRegion(location.hash));openRegion(location.hash);})();</script><script>document.addEventListener('DOMContentLoaded',()=>{const p=new URLSearchParams(location.search),mode=p.get('fromapp');if(mode!=='search'&&mode!=='nearby')return;const field=document.getElementById('search-what');if(field)field.value=(p.get('what')||'').slice(0,200);if(mode==='search')document.querySelector('#hlavny-vyhladavac .search-buttons button')?.click();else document.getElementById('nearby-events')?.focus();});</script></body>
 </html>
