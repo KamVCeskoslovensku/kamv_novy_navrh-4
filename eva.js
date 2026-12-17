@@ -94,8 +94,8 @@ const evaWebSearch = document.getElementById("hlavny-vyhladavac");
     const cat = cats.find((x) => new RegExp(x[0]).test(s));
     if (cat) category = cat[1];
     if (
-      /podujat|akci|koncert|festival|okol|bliz|\bkm\b/.test(s) ||
-      (intent === "near" && cat)
+      /podujat|akci|koncert|festival|jarmok|trh|divadl/.test(s) ||
+      (!/vylet|turist|cykl|hrad|prirod|liptov|adrspach/.test(s) && (/okol|bliz|\bkm\b/.test(s) || (intent === "near" && cat)))
     ) {
       intent = "near";
       line(
@@ -140,21 +140,27 @@ const evaWebSearch = document.getElementById("hlavny-vyhladavac");
       );
       return;
     }
-    if (
-      /vylet|hrad|turist|cykl|zoo|prirod|det|rodin|ubyt|hlad|kde|map/.test(s)
-    ) {
+    if (/vylet|hrad|turist|cykl|zoo|prirod|det|rodin|ubyt|hlad|kde|map|liptov|adrspach/.test(s)) {
       intent = "search";
-      line("Eva", "Skúsime vyhľadávanie na našom webe podľa tvojej otázky.");
-      action("Vyhľadať na webe", () => {
+      const region = /liptov|ruzomber|revuc|plosk|cho[cč]/.test(s);
+      const adrspach = /adrspach/.test(s);
+      const target = region ? "trasy-4" : adrspach ? "inspiracia-1" :
+        /cykl/.test(s) ? "cyklistika" : /psom|pes/.test(s) ? "pes" :
+        /rodin|det|zoo/.test(s) ? "rodina" : /kemp/.test(s) ? "kemping" :
+        /turist/.test(s) ? "turistika" : "inspiracia-vylety";
+      line("Eva", region
+        ? "Na Liptove ti odporúčam Lúčanský vodopád, Vlkolínec alebo turistiku na Ploskú z Liptovských Revúc. Pred cestou si over počasie a podmienky na trase."
+        : adrspach ? "V Česku môžeš objaviť Adršpašské skály. Pred návštevou si over vstupenky a otváracie hodiny."
+        : "Pozri si naše tipy na výlety a turistické miesta. Vyber si trasu podľa svojich možností.");
+      action(region ? "Objaviť výlety na Liptove" : "Zobraziť tipy na výlety", () => {
         if (evaWebSearch) {
-          document.getElementById("search-what").value = raw;
-          evaWebSearch.querySelector(".search-buttons button").click();
-          return;
-        }
-        location.href =
-          "../hladat.html?" +
-          new URLSearchParams({ country, what: raw, fromapp: "search" }) +
-          "#hlavny-vyhladavac";
+          const el = document.getElementById(target);
+          if (el) {
+            if (el.tagName === "DETAILS") el.open = true;
+            location.hash = target;
+            el.scrollIntoView({ behavior: "smooth" });
+          }
+        } else location.href = "../hladat.html#" + target;
       });
       return;
     }
