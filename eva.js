@@ -151,6 +151,11 @@ if (evaWebSearch) window.addEventListener("DOMContentLoaded", () => {
       );
       return;
     }
+    if (/\b(prah[a-z]*|prazsk[a-z]*|petrin[a-z]*|karlov[a-z]* most|vysehrad[a-z]*)\b/.test(s)) {
+      intent = "search";
+      line("Eva", "Praha je nádherné mesto plné histórie! ❤️ Odporúčam ti Karlov most, Petřín s rozhľadňou, Pražský hrad, Staromestské námestie s orlojom a Vyšehrad. Chceš spoznávať historické pamiatky alebo si radšej užiť prechádzku v prírode?");
+      return;
+    }
     const regions = [
       [/liptov|ruzomber|revuc|plosk|choc/, "na Liptove", "trasy-4", "Lúčanský vodopád, Vlkolínec alebo Ploskú"],
       [/adrspach/, "v Adršpachu", "inspiracia-1", "Adršpašské skály"],
