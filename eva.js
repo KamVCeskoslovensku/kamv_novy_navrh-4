@@ -176,6 +176,7 @@ if (evaWebSearch) window.addEventListener("DOMContentLoaded", () => {
       const where = countryCode === "cz" ? "v Česku" : "na Slovensku";
       const tips = countryCode === "cz" ? "Adršpašské skály, Moravský kras alebo Šumavu" : "Liptov, Vysoké Tatry alebo Slovenský raj";
       line("Eva", region ? "Odporúčam ti " + region[3] + ". Pred cestou si over aktuálne podmienky." :
+        countryCode === "cz" ? "V Česku je plno krásnych miest! Zaujímavá je Morava, Krkonoše, Český raj, Adršpašské skály, Šumava a veľa ďalších miest. Kam konkrétne by si chcel ísť?" :
         countryCode ? "Na výlet " + where + " ti odporúčam " + tips + ". Ďalšie tipy nájdeš v našom katalógu." :
         "Pozri si naše tipy na výlety a turistické miesta. Vyber si trasu podľa svojich možností.");
       action(region ? "Objaviť výlety " + region[1] : countryCode ? "Objaviť výlety " + where : "Zobraziť tipy na výlety", () => {
