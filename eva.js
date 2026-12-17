@@ -4,6 +4,16 @@ const evaNormalize = (text) =>
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
 const evaWebSearch = document.getElementById("hlavny-vyhladavac");
+if (evaWebSearch) window.addEventListener("DOMContentLoaded", () => {
+  const p = new URLSearchParams(location.search);
+  const country = p.get("evaCountry");
+  if (!["sk", "cz"].includes(country)) return;
+  const select = document.getElementById("qp-country"), type = document.getElementById("qp-type");
+  if (!select || !type) return;
+  select.value = country;
+  type.value = [...type.options].some(o => o.value === p.get("evaType")) ? p.get("evaType") : "";
+  document.getElementById("qp-find")?.click();
+});
 (() => {
   const b = document.getElementById("eva-talk"),
     photo = document.getElementById("eva-photo-talk"),
@@ -76,6 +86,7 @@ const evaWebSearch = document.getElementById("hlavny-vyhladavac");
     b.textContent = label;
     b.onclick = fn;
     log.append(b);
+    log.scrollTop = log.scrollHeight;
   }
   function answer(raw) {
     line("Ty", raw);
@@ -140,27 +151,51 @@ const evaWebSearch = document.getElementById("hlavny-vyhladavac");
       );
       return;
     }
-    if (/vylet|hrad|turist|cykl|zoo|prirod|det|rodin|ubyt|hlad|kde|map|liptov|adrspach/.test(s)) {
+    const regions = [
+      [/liptov|ruzomber|revuc|plosk|choc/, "na Liptove", "trasy-4", "Lúčanský vodopád, Vlkolínec alebo Ploskú"],
+      [/adrspach/, "v Adršpachu", "inspiracia-1", "Adršpašské skály"],
+      [/vysok.*tatr|strbsk|vodopad skok/, "vo Vysokých Tatrách", "trasy-1", "Štrbské Pleso alebo Vodopád Skok"],
+      [/slovensk.*raj/, "v Slovenskom raji", "trasy-2", "Suchú Belú alebo Prielom Hornádu"],
+      [/cesk.*raj/, "v Českom raji", "trasy-3", "Prachovské skály alebo Hrubú Skálu"],
+      [/moravsk.*kras|macocha/, "v Moravskom krase", "trasy-5", "priepasť Macocha alebo Punkevné jaskyne"],
+      [/sumav|kubov.*hut/, "na Šumave", "trasy-6", "Kubovu Huť alebo Boubín"]
+    ];
+    const region = regions.find(r => r[0].test(s));
+    const cz = /\b(cesk[a-z]*|cech[a-z]*|morav[a-z]*|czechia)\b/.test(s);
+    const sk = /\b(slovensk[a-z]*|slovak[a-z]*)\b/.test(s);
+    const countryCode = cz === sk ? "" : cz ? "cz" : "sk";
+    if (region || countryCode || /vylet|hrad|turist|cykl|zoo|prirod|det|rodin|ubyt|hlad|kde|map|psom|kemp/.test(s)) {
       intent = "search";
-      const region = /liptov|ruzomber|revuc|plosk|cho[cč]/.test(s);
-      const adrspach = /adrspach/.test(s);
-      const target = region ? "trasy-4" : adrspach ? "inspiracia-1" :
-        /cykl/.test(s) ? "cyklistika" : /psom|pes/.test(s) ? "pes" :
+      const type = /cykl/.test(s) ? "bike" : /psom|pes/.test(s) ? "dog" :
+        /hrad|zamk/.test(s) ? "castle" : /vlak|zelezn/.test(s) ? "train" :
+        /kupani|termal/.test(s) ? "bath" : /turist/.test(s) ? "walk" : "";
+      const target = region ? region[2] : countryCode ? "rychly-planovac" :
+        /cykl/.test(s) ? "cyklistika" : /psom|pes/.test(s) ? "turistika-so-psom" :
         /rodin|det|zoo/.test(s) ? "rodina" : /kemp/.test(s) ? "kemping" :
         /turist/.test(s) ? "turistika" : "inspiracia-vylety";
-      line("Eva", region
-        ? "Na Liptove ti odporúčam Lúčanský vodopád, Vlkolínec alebo turistiku na Ploskú z Liptovských Revúc. Pred cestou si over počasie a podmienky na trase."
-        : adrspach ? "V Česku môžeš objaviť Adršpašské skály. Pred návštevou si over vstupenky a otváracie hodiny."
-        : "Pozri si naše tipy na výlety a turistické miesta. Vyber si trasu podľa svojich možností.");
-      action(region ? "Objaviť výlety na Liptove" : "Zobraziť tipy na výlety", () => {
+      const where = countryCode === "cz" ? "v Česku" : "na Slovensku";
+      const tips = countryCode === "cz" ? "Adršpašské skály, Moravský kras alebo Šumavu" : "Liptov, Vysoké Tatry alebo Slovenský raj";
+      line("Eva", region ? "Odporúčam ti " + region[3] + ". Pred cestou si over aktuálne podmienky." :
+        countryCode ? "Na výlet " + where + " ti odporúčam " + tips + ". Ďalšie tipy nájdeš v našom katalógu." :
+        "Pozri si naše tipy na výlety a turistické miesta. Vyber si trasu podľa svojich možností.");
+      action(region ? "Objaviť výlety " + region[1] : countryCode ? "Objaviť výlety " + where : "Zobraziť tipy na výlety", () => {
         if (evaWebSearch) {
           const el = document.getElementById(target);
-          if (el) {
-            if (el.tagName === "DETAILS") el.open = true;
-            location.hash = target;
-            el.scrollIntoView({ behavior: "smooth" });
+          if (!el) return;
+          if (el.tagName === "DETAILS") el.open = true;
+          const details = el.querySelector(".region-panel");
+          if (details) details.open = true;
+          if (target === "rychly-planovac") {
+            document.getElementById("qp-country").value = countryCode;
+            document.getElementById("qp-type").value = type;
+            document.getElementById("qp-find").click();
           }
-        } else location.href = "../hladat.html#" + target;
+          location.hash = target;
+          el.scrollIntoView({ behavior: "smooth" });
+        } else {
+          const params = target === "rychly-planovac" ? "?" + new URLSearchParams({evaCountry: countryCode, evaType: type}) : "";
+          location.href = "../hladat.html" + params + "#" + target;
+        }
       });
       return;
     }
