@@ -204,7 +204,9 @@ login.onsubmit = async event => {
     report('Skontroluj e-mail. Ak je požiadavka platná, príde odkaz na prihlásenie.');
   } catch (error) {
     const signingIn = event.submitter?.value !== 'register';
-    if (signingIn && /signups not allowed for otp/i.test(error.message)) {
+    if (error.status === 429) {
+      report('Supabase dočasne obmedzil odosielanie e-mailov. Počkaj a potom si vyžiadaj jeden nový prihlasovací odkaz.');
+    } else if (signingIn && /signups not allowed for otp/i.test(error.message)) {
       report('Ak tu hlasuješ prvýkrát, zvoľ Vytvoriť účet. Prihlásenie je pre existujúci účet.');
     } else {
       report(error.message);
