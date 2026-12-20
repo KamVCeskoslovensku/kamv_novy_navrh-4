@@ -203,7 +203,12 @@ login.onsubmit = async event => {
     });
     report('Skontroluj e-mail. Ak je požiadavka platná, príde odkaz na prihlásenie.');
   } catch (error) {
-    report(error.message);
+    const signingIn = event.submitter?.value !== 'register';
+    if (signingIn && /signups not allowed for otp/i.test(error.message)) {
+      report('Ak tu hlasuješ prvýkrát, zvoľ Vytvoriť účet. Prihlásenie je pre existujúci účet.');
+    } else {
+      report(error.message);
+    }
   } finally {
     for (const button of buttons) button.disabled = false;
   }
