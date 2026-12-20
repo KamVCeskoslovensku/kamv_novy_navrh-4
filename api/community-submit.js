@@ -1,3 +1,5 @@
+const communityConfig = require('../community-server-config.cjs');
+
 const { execFile } = require('node:child_process');
 const { promisify } = require('node:util');
 const { mkdtemp, rm, writeFile } = require('node:fs/promises');
@@ -58,7 +60,8 @@ async function verifyFile(response, path, video) {
 module.exports = async function submit(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).end();
-  const { KAMV_SUPABASE_URL: url, KAMV_SUPABASE_PUBLISHABLE_KEY: key, KAMV_SUPABASE_SERVICE_ROLE_KEY: secret } = process.env;
+  const { url, key } = communityConfig();
+  const secret = process.env.KAMV_SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key || !secret) return res.status(503).json({ message: 'Odosielanie zatiaľ nie je nastavené.' });
   const authorization = req.headers.authorization;
   const id = req.body?.id;
