@@ -76,17 +76,37 @@ async function loadMine() {
   }
 }
 
+const voteMessage = node('p', '', { role: 'status', hidden: true });
+gallery.before(voteMessage);
+let hasVoted = false;
+let votePending = false;
+
+function showVoteMessage(message) {
+  voteMessage.textContent = message;
+  voteMessage.hidden = !message;
+}
+
+function refreshVoteButtons() {
+  for (const button of gallery.querySelectorAll('[data-vote]')) {
+    button.disabled = hasVoted || votePending;
+  }
+}
+
 async function vote(button, post, photo) {
-  button.disabled = true;
+  if (hasVoted || votePending) return;
+  votePending = true;
+  refreshVoteButtons();
   try {
     await api.rpc('vote', { post_id: post.id, photo });
+    hasVoted = true;
     button.textContent = 'Hlas uložený';
-    for (const other of gallery.querySelectorAll('[data-vote]')) other.disabled = true;
-    gallery.dataset.voted = 'true';
+    showVoteMessage('Ďakujeme. Tvoj hlas na tento týždeň je uložený.');
   } catch (error) {
-    button.disabled = false;
-    const line = node('p', error.message, { role: 'status' });
-    button.after(line);
+    hasVoted = await api.rpc('vote_status').catch(() => false) === true;
+    showVoteMessage(hasVoted ? 'Tento týždeň si už hlasoval/a.' : error.message);
+  } finally {
+    votePending = false;
+    refreshVoteButtons();
   }
 }
 
@@ -109,7 +129,7 @@ async function loadGallery() {
       const figure = await mediaFigure(api, media, post);
       if (user && media.photo) {
         const button = node('button', 'Hlasovať za fotografiu ' + media.photo, {
-          disabled: gallery.dataset.voted === 'true',
+          disabled: hasVoted || votePending,
           onclick: event => vote(event.currentTarget, post, media.photo)
         });
         button.dataset.vote = '';
@@ -121,6 +141,7 @@ async function loadGallery() {
     return card;
   }));
   gallery.append(...cards);
+  refreshVoteButtons();
   galleryOffset += posts.length;
   if (posts.length === 20) {
     const more = node('button', 'Ďalšie zážitky', { onclick: async () => {
@@ -217,6 +238,10 @@ try {
   }
   access = localStorage.getItem(accessKey) || '';
   await identify();
+  if (user) {
+    hasVoted = await api.rpc('vote_status').catch(() => false) === true;
+    if (hasVoted) showVoteMessage('Tento týždeň si už hlasoval/a.');
+  }
   login.hidden = Boolean(user);
   logout.hidden = form.hidden = mine.hidden = !user;
   const results = await Promise.allSettled([loadGallery(), loadWinner(), ...(user ? [loadMine()] : [])]);
