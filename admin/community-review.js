@@ -1,3 +1,4 @@
+import { createSubmission } from '../community-upload.js';
 import { collection, connect, mediaFigure, node, slots, statusLabel } from '../community-api.js';
 
 export function communityReview(panel, getToken) {
@@ -18,6 +19,33 @@ export function communityReview(panel, getToken) {
   section.append(node('h2', 'Turistické zážitky'), filter, reload, message, list, more,
     node('h3', 'Fotografia týždňa'), winners);
   calendar.before(section);
+
+  const intake = node('details');
+  const intakeForm = document.getElementById('community-intake-template').content.cloneNode(true);
+  intake.append(node('summary', 'Pridať doručené fotografie'), intakeForm);
+  section.querySelector('h2').after(intake);
+  const form = intake.querySelector('form');
+  const intakeMessage = intake.querySelector('[role="status"]');
+  let submitExperience = createSubmission();
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const button = form.querySelector('button[type="submit"]');
+    button.disabled = true;
+    const report = text => { intakeMessage.textContent = text; };
+    try {
+      api ??= await connect(getToken);
+      await submitExperience(api, form.elements, report);
+      form.reset();
+      report('Fotografie sú uložené a čakajú na schválenie.');
+      filter.value = 'pending';
+      await load();
+    } catch (error) {
+      report(error.message);
+    } finally {
+      button.disabled = false;
+    }
+  };
+
 
   async function loadResults() {
     winners.replaceChildren();
@@ -112,6 +140,10 @@ export function communityReview(panel, getToken) {
 
   return { load, clear() {
     version++;
+    submitExperience = createSubmission();
+    form.reset();
+    intake.open = false;
+    intakeMessage.textContent = '';
     list.replaceChildren();
     winners.replaceChildren();
     message.textContent = '';
