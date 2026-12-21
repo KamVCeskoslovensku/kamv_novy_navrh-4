@@ -4,6 +4,7 @@ import { collection, connect, formatVotingWeek, mediaFigure, node, slots, status
 export function communityReview(panel, getToken) {
   const section = node('section');
   const message = node('p', '', { role: 'status' });
+  const decisionMessage = node('p', '', { role: 'status' });
   const list = node('div');
   const winners = node('div');
   const filter = node('select', undefined, { ariaLabel: 'Stav komunitného príspevku' });
@@ -16,7 +17,7 @@ export function communityReview(panel, getToken) {
   const reload = node('button', 'Obnoviť zážitky', { onclick: () => load() });
   filter.onchange = () => load();
   const calendar = panel.querySelector('h2');
-  section.append(node('h2', 'Turistické zážitky'), filter, reload, message, list, more,
+  section.append(node('h2', 'Turistické zážitky'), filter, reload, decisionMessage, message, list, more,
     node('h3', 'Fotografia týždňa'), winners);
   calendar.before(section);
 
@@ -108,9 +109,13 @@ export function communityReview(panel, getToken) {
     const label = node('label', 'Dôvod zamietnutia alebo vrátenia');
     label.append(reason);
     card.append(label);
-    for (const [decision, title] of [['approved', 'Schváliť a zverejniť'],
-      ['returned', 'Vrátiť na prepracovanie'], ['rejected', 'Zamietnuť']]) {
+    for (const [decision, title, confirmation] of [
+      ['approved', 'Schváliť a zverejniť', 'Príspevok „%s“ bol zverejnený v galérii.'],
+      ['returned', 'Vrátiť na prepracovanie', 'Príspevok „%s“ bol vrátený na prepracovanie.'],
+      ['rejected', 'Zamietnuť', 'Príspevok „%s“ bol zamietnutý.']
+    ]) {
       card.append(node('button', title, { onclick: async () => {
+        decisionMessage.textContent = '';
         if (decision !== 'approved' && !reason.value.trim()) {
           message.textContent = 'Uveď dôvod rozhodnutia.';
           reason.focus();
@@ -118,10 +123,14 @@ export function communityReview(panel, getToken) {
         }
         const buttons = [...card.querySelectorAll('button')];
         buttons.forEach(button => { button.disabled = true; });
+        const session = getToken();
         try {
           await api.rpc('review', { post_id: post.id, decision, explanation: reason.value });
+          if (getToken() !== session) return;
+          decisionMessage.textContent = confirmation.replace('%s', () => post.place);
           await load();
         } catch (error) {
+          if (getToken() !== session) return;
           message.textContent = error.message;
           buttons.forEach(button => { button.disabled = false; });
         }
@@ -166,6 +175,7 @@ export function communityReview(panel, getToken) {
     intakeMessage.textContent = '';
     list.replaceChildren();
     winners.replaceChildren();
+    decisionMessage.textContent = '';
     message.textContent = '';
   }};
 }
