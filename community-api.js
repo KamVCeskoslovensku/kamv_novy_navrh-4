@@ -10,6 +10,17 @@ export const slots = post => [
 export const statusLabel = { draft: 'Rozpracovaný', pending: 'Čaká na schválenie',
   approved: 'Zverejnený', rejected: 'Zamietnutý', returned: 'Vrátený na prepracovanie' };
 
+const weekDateFormat = new Intl.DateTimeFormat('sk-SK', {
+  day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'UTC'
+});
+
+export function formatVotingWeek(week) {
+  const firstDay = new Date(week + 'T00:00:00Z');
+  const lastDay = new Date(firstDay);
+  lastDay.setUTCDate(lastDay.getUTCDate() + 6);
+  return weekDateFormat.formatRange(firstDay, lastDay);
+}
+
 export const node = (tag, text, props = {}) => Object.assign(document.createElement(tag),
   { ...(text === undefined ? {} : { textContent: text }), ...props });
 
@@ -36,7 +47,7 @@ export async function readConfig() {
 }
 
 export async function connect(token = () => '') {
-  const { url, key } = await readConfig();
+  const { url, key, owner } = await readConfig();
   async function request(path, options = {}) {
     const access = token();
     return checked(await fetch(url + path, { ...options, headers: {
@@ -54,7 +65,7 @@ export async function connect(token = () => '') {
     return url + '/storage/v1' + data.signedURL + (download ? '&download=' + encodeURIComponent(download) : '');
   }
   return {
-    url, request, json, signed,
+    url, owner, request, json, signed,
     rpc: async (name, args = {}) => {
       const r = await json('/rest/v1/rpc/community_' + name, args);
       return r.status === 204 ? undefined : r.json();

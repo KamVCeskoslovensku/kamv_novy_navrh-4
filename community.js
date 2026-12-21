@@ -1,5 +1,5 @@
 import { createSubmission } from './community-upload.js';
-import { collection, connect, mediaFigure, node, slots, statusLabel } from './community-api.js';
+import { collection, connect, formatVotingWeek, mediaFigure, node, slots, statusLabel } from './community-api.js';
 
 const byId = id => document.getElementById(id);
 const login = byId('community-login');
@@ -166,7 +166,8 @@ async function loadWinner() {
     return;
   }
   const post = { place: result.place };
-  winner.replaceChildren(node('h3', result.place), node('p', result.author + ' · ' + result.votes + ' hlasov'),
+  winner.replaceChildren(node('h3', result.place), node('p', 'Týždeň ' + formatVotingWeek(result.week)),
+    node('p', result.author + ' · ' + result.votes + ' hlasov'),
     await mediaFigure(api, { bucket: 'community-photos', path: result.post_id + '/' + result.photo, photo: result.photo }, post));
 }
 
@@ -245,6 +246,9 @@ try {
   }
   access = localStorage.getItem(accessKey) || '';
   await identify();
+  if (user && user.id === api.owner) {
+    byId('community-home').parentElement.append(node('a', 'Administrácia komunity', { href: '/admin/' }));
+  }
   if (user) {
     hasVoted = await api.rpc('vote_status').catch(() => false) === true;
     if (hasVoted) showVoteMessage('Tento týždeň si už hlasoval/a.');

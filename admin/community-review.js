@@ -1,5 +1,5 @@
 import { createSubmission } from '../community-upload.js';
-import { collection, connect, mediaFigure, node, slots, statusLabel } from '../community-api.js';
+import { collection, connect, formatVotingWeek, mediaFigure, node, slots, statusLabel } from '../community-api.js';
 
 export function communityReview(panel, getToken) {
   const section = node('section');
@@ -53,7 +53,7 @@ export function communityReview(panel, getToken) {
     for (const result of results) {
       const card = node('article');
       card.append(node('h4', result.place), node('p',
-        [result.week, result.author, result.votes + ' hlasov'].join(' · ')));
+        [formatVotingWeek(result.week), result.author, result.votes + ' hlasov'].join(' · ')));
       const media = { bucket: 'community-photos', path: result.post_id + '/' + result.photo, photo: result.photo };
       card.append(await mediaFigure(api, media, result, true));
       if (result.confirmed_at) card.append(node('p', 'Víťaz potvrdený'));
