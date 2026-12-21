@@ -435,7 +435,10 @@ document.addEventListener('DOMContentLoaded',()=>{
  const city=document.getElementById('search-where');
  const search=document.querySelector('#hlavny-vyhladavac .search-buttons button');
  if(!radius||!city||!search)return;
- const updateLabel=()=>{button.textContent='📍 Akcie v mojom okolí (do '+radius.value+' km)';};
+ const updateLabel = () => {
+  const pattern = button.dataset.distanceLabel || '📍 Akcie v mojom okolí (do {radius} km)';
+  button.textContent = pattern.replace('{radius}', radius.value);
+ };
  radius.addEventListener('change',updateLabel);updateLabel();
  const result=document.createElement('div');result.id='nearby-results';result.setAttribute('role','status');document.getElementById('event-list')?.before(result);
  const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();

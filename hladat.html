@@ -26,7 +26,8 @@
 <meta property="og:description" content="Nájdite podujatia, výlety s deťmi a so psom, mototrasy, cyklotrasy, hrady a turistické mapy Slovenska a Česka.">
 <meta property="og:url" content="https://www.kamvceskoslovensku.sk/hladat.html">
 <meta property="og:site_name" content="KamV ČESKOSLOVENSKU">
-<style>#moto{scroll-margin-top:90px}.moto-toggle{display:flex;align-items:center;gap:12px;cursor:pointer;padding:16px;border:1px solid #c4d9cc;border-radius:14px;background:#eef5ef;color:#183a33;font-size:clamp(17px,4vw,23px);font-weight:700;list-style:none}.moto-toggle::-webkit-details-marker{display:none}.moto-toggle>span:first-child{font-size:30px}.moto-toggle small{display:block;font-size:13px;font-weight:400;margin-top:4px}.moto-toggle::after{content:'＋';margin-left:auto}.moto-toggle:focus-visible{outline:3px solid #176047;outline-offset:3px}#moto-panel[open]>.moto-toggle::after{content:'−'}.moto-content{padding-top:12px}</style><style>.region-panel>summary{cursor:pointer;list-style:none;font-size:19px;font-weight:700;padding:10px 32px 10px 4px;position:relative}.region-panel>summary::-webkit-details-marker{display:none}.region-panel>summary small{display:block;font-size:13px;font-weight:400;margin-top:4px}.region-panel>summary::after{content:'＋';position:absolute;right:4px;top:12px}.region-panel[open]>summary::after{content:'−'}.region-panel>summary:focus-visible{outline:3px solid #176047;outline-offset:4px}.region-content{padding-top:8px}</style></head>
+<style>#moto{scroll-margin-top:90px}.moto-toggle{display:flex;align-items:center;gap:12px;cursor:pointer;padding:16px;border:1px solid #c4d9cc;border-radius:14px;background:#eef5ef;color:#183a33;font-size:clamp(17px,4vw,23px);font-weight:700;list-style:none}.moto-toggle::-webkit-details-marker{display:none}.moto-toggle>span:first-child{font-size:30px}.moto-toggle small{display:block;font-size:13px;font-weight:400;margin-top:4px}.moto-toggle::after{content:'＋';margin-left:auto}.moto-toggle:focus-visible{outline:3px solid #176047;outline-offset:3px}#moto-panel[open]>.moto-toggle::after{content:'−'}.moto-content{padding-top:12px}</style><style>.region-panel>summary{cursor:pointer;list-style:none;font-size:19px;font-weight:700;padding:10px 32px 10px 4px;position:relative}.region-panel>summary::-webkit-details-marker{display:none}.region-panel>summary small{display:block;font-size:13px;font-weight:400;margin-top:4px}.region-panel>summary::after{content:'＋';position:absolute;right:4px;top:12px}.region-panel[open]>summary::after{content:'−'}.region-panel>summary:focus-visible{outline:3px solid #176047;outline-offset:4px}.region-content{padding-top:8px}</style><link rel="stylesheet" href="language-menu.css">
+</head>
 
 <body>
 
@@ -56,6 +57,16 @@
     <button aria-label="Obľúbené">♡</button>
     <button class="login" type="button" onclick="document.getElementById('kamv-login-dialog').showModal()">Prihlásiť</button>
   </div>
+<details class="language-menu">
+  <summary aria-label="Jazyk / Language"><span data-current-language>🇸🇰 SK</span><span aria-hidden="true">▾</span></summary>
+  <div class="language-options">
+    <a href="hladat.html?lang=sk" lang="sk" hreflang="sk" data-language="sk">🇸🇰 Slovenčina</a>
+    <a href="hladat.html?lang=cs" lang="cs" hreflang="cs" data-language="cs">🇨🇿 Čeština</a>
+    <a href="hladat.html?lang=en" lang="en" hreflang="en" data-language="en">🇬🇧 English</a>
+    <a href="hladat.html?lang=pl" lang="pl" hreflang="pl" data-language="pl">🇵🇱 Polski</a>
+    <a href="hladat.html?lang=hu" lang="hu" hreflang="hu" data-language="hu">🇭🇺 Magyar</a>
+  </div>
+</details>
 </header>
 <dialog id="kamv-login-dialog" style="max-width:min(420px,90vw);border:1px solid #aac4b5;border-radius:16px;padding:22px"><form id="kamv-login-form"><h2>Prihlásenie e-mailom</h2><p>E-mail použijeme na vytvorenie účtu a zaslanie prihlasovacieho odkazu cez Supabase. Prihlásenie nie je potrebné na prezeranie výletov.</p><p><a href="#kamv-sukromie" onclick="document.getElementById('kamv-login-dialog').close()">Informácie o súkromí a kontakt</a></p><label for="kamv-email">E-mail</label><input id="kamv-email" type="email" autocomplete="email" required style="display:block;width:100%;box-sizing:border-box;margin:8px 0"><button type="submit">Odoslať odkaz</button> <button type="button" onclick="this.closest('dialog').close()">Zavrieť</button><p id="kamv-login-status" role="status"></p></form></dialog>
 <script>document.getElementById('kamv-login-form').addEventListener('submit',async e=>{e.preventDefault();const b=e.target.querySelector('[type=submit]'),s=document.getElementById('kamv-login-status');b.disabled=true;s.textContent='Odosielam…';try{await prihlasitSa(document.getElementById('kamv-email').value.trim());s.textContent='Skontroluj svoju e-mailovú schránku.';}catch{ s.textContent='Odkaz sa nepodarilo odoslať. Skús neskôr.';}finally{b.disabled=false;}});</script>
@@ -325,7 +336,161 @@
   <script>
 const lang = new URLSearchParams(location.search).get('lang') || 'sk';
 
+const languageBadges = { sk: '🇸🇰 SK', cs: '🇨🇿 CZ', en: '🇬🇧 EN', pl: '🇵🇱 PL', hu: '🇭🇺 H' };
+const activeLanguage = Object.hasOwn(languageBadges, lang) ? lang : 'sk';
+document.documentElement.lang = activeLanguage;
+document.querySelector('[data-current-language]').textContent = languageBadges[activeLanguage];
+document.querySelectorAll('[data-language]').forEach(link => {
+  const language = link.dataset.language;
+  const target = new URL(location.href);
+  target.searchParams.set('lang', language);
+  link.href = target.pathname + target.search + target.hash;
+  if (language === activeLanguage) link.setAttribute('aria-current', 'true');
+});
+
 const preklady = {
+pl: {
+  "📅 Všetky podujatia": "📅 Wszystkie wydarzenia",
+  "🎵 Koncerty a festivaly": "🎵 Koncerty i festiwale",
+  "🎭 Kultúra a divadlo": "🎭 Kultura i teatr",
+  "⚽ Šport": "⚽ Sport",
+  "🏍️ Motoristické": "🏍️ Motoryzacja",
+  "👨‍👩‍👧‍👦 Rodinné a detské": "👨‍👩‍👧‍👦 Rodzinne i dla dzieci",
+  "🎡 Jarmoky a slávnosti": "🎡 Jarmarki i festyny",
+  "🍴 Gastronómia": "🍴 Gastronomia",
+  "Vyber kategóriu.": "Wybierz kategorię.",
+  "📍 Akcie v mojom okolí (do {radius} km)": "📍 Wydarzenia w pobliżu (do {radius} km)",
+  "Podujatia": "Wydarzenia",
+  "Turistika": "Turystyka piesza",
+  "Cyklistika": "Turystyka rowerowa",
+  "Najbližšie podujatia": "Nadchodzące wydarzenia",
+  "Zobraziť všetky podujatia": "Zobacz wszystkie wydarzenia",
+  "Zobraziť všetky podujatia →": "Zobacz wszystkie wydarzenia →",
+  "Hľadať": "Szukaj",
+  "Objavuj na mape": "Odkrywaj na mapie",
+  "Obľúbené destinácie": "Popularne miejsca",
+  "Zobraziť všetky destinácie": "Pokaż wszystkie miejsca",
+  "Zobraziť všetky destinácie →": "Pokaż wszystkie miejsca →",
+  "Objavuj zážitky v Česku a na Slovensku": "Odkrywaj atrakcje w Czechach i na Słowacji",
+  "Podujatia, výlety, turistické miesta a tipy na voľný čas na jednom mieste.": "Wydarzenia, wycieczki, atrakcje turystyczne i pomysły na wolny czas w jednym miejscu.",
+  "So psom": "Z psem",
+  "Rodina": "Rodzina",
+  "Doprava": "Transport",
+  "🏘️ Mestá a obce": "🏘️ Miasta i gminy",
+  "Česko a Slovensko na jednom mieste.": "Czechy i Słowacja w jednym miejscu.",
+  "Prihlásiť": "Zaloguj się",
+  "🔎 Čo hľadáte? (podujatie, miesto, aktivita...)": "🔎 Czego szukasz? (wydarzenie, miejsce, aktywność...)",
+  "📍 Kde? (mesto, región)": "📍 Gdzie? (miasto, region)",
+  "📅 Ťuknite a vyberte dátum": "📅 Dotknij, aby wybrać datę",
+  "Kemping": "Kemping",
+  "Podujatia, výlety, zaujímavé miesta a mnohé ďalšie.": "Wydarzenia, wycieczki, ciekawe miejsca i wiele więcej.",
+  "Zobraziť mapu": "Pokaż mapę",
+  "Zobraziť všetky články →": "Zobacz wszystkie artykuły →",
+  "Tipy a inšpirácia": "Porady i inspiracje",
+  "Výlety so psom": "Wycieczki z psem",
+  "Kam na výlet s deťmi?": "Gdzie na wycieczkę z dziećmi?",
+  "Najkrajšie cyklotrasy pre rodiny": "Najpiękniejsze trasy rowerowe dla rodzin",
+  "Kempingy v Česku a na Slovensku": "Kempingi w Czechach i na Słowacji",
+  "10 najkrajších jesenných výletov": "10 najpiękniejszych jesiennych wycieczek",
+  "Hrady a zámky, ktoré sa oplatí navštíviť": "Zamki i pałace, które warto odwiedzić",
+  "Jaskyne, príroda": "Jaskinie, przyroda",
+  "Turistika, výlety": "Turystyka piesza, wycieczki",
+  "Príroda, turistika": "Przyroda, turystyka piesza",
+  "Skalné mestá, výlety": "Skalne miasta, wycieczki",
+  "Voda, hory, rodina": "Woda, góry, rodzina",
+  "Turistika, cyklistika": "Turystyka piesza i rowerowa",
+  "🌍 Celé Československo": "🌍 Czechy i Słowacja",
+  "🇸🇰 Slovensko": "🇸🇰 Słowacja",
+  "🇨🇿 Česko": "🇨🇿 Czechy",
+  "Vyber krajinu": "Wybierz kraj",
+  "Vzdialenosť od mesta": "Odległość od miasta",
+  "Vyberte dátum": "Wybierz datę",
+  "Obľúbené": "Ulubione",
+  "🗺️ Objavuj na mape": "🗺️ Odkrywaj na mapie",
+  "Všetky podujatia": "Wszystkie wydarzenia",
+  "Vyber si druh podujatia, ktorý ťa zaujíma.": "Wybierz rodzaj wydarzenia, które Cię interesuje.",
+  "Koncerty a festivaly": "Koncerty i festiwale",
+  "Opýtaj sa Evy ↓": "Zapytaj Evę ↓",
+  "Eva, virtuálna sprievodkyňa": "Eva, wirtualna przewodniczka",
+  "🔊 Vypočuj si Evu": "🔊 Posłuchaj Evy",
+  "📍 Okolie do 10 km": "📍 W promieniu 10 km",
+  "📍 Okolie do 25 km": "📍 W promieniu 25 km",
+  "📍 Okolie do 50 km": "📍 W promieniu 50 km",
+  "📍 Okolie do 100 km": "📍 W promieniu 100 km",
+  "📍 Okolie do 200 km": "📍 W promieniu 200 km",
+  "📍 Akcie v mojom okolí (do 50 km)": "📍 Wydarzenia w pobliżu (do 50 km)"
+},
+hu: {
+  "📅 Všetky podujatia": "📅 Összes esemény",
+  "🎵 Koncerty a festivaly": "🎵 Koncertek és fesztiválok",
+  "🎭 Kultúra a divadlo": "🎭 Kultúra és színház",
+  "⚽ Šport": "⚽ Sport",
+  "🏍️ Motoristické": "🏍️ Motorsport",
+  "👨‍👩‍👧‍👦 Rodinné a detské": "👨‍👩‍👧‍👦 Családi és gyerekprogramok",
+  "🎡 Jarmoky a slávnosti": "🎡 Vásárok és ünnepségek",
+  "🍴 Gastronómia": "🍴 Gasztronómia",
+  "Vyber kategóriu.": "Válassz kategóriát.",
+  "📍 Akcie v mojom okolí (do {radius} km)": "📍 Események a közelemben ({radius} km-en belül)",
+  "Podujatia": "Események",
+  "Turistika": "Túrázás",
+  "Cyklistika": "Kerékpározás",
+  "Najbližšie podujatia": "Közelgő események",
+  "Zobraziť všetky podujatia": "Összes esemény megtekintése",
+  "Zobraziť všetky podujatia →": "Összes esemény megtekintése →",
+  "Hľadať": "Keresés",
+  "Objavuj na mape": "Fedezd fel a térképen",
+  "Obľúbené destinácie": "Népszerű úti célok",
+  "Zobraziť všetky destinácie": "Összes úti cél megtekintése",
+  "Zobraziť všetky destinácie →": "Összes úti cél megtekintése →",
+  "Objavuj zážitky v Česku a na Slovensku": "Fedezd fel Csehország és Szlovákia élményeit",
+  "Podujatia, výlety, turistické miesta a tipy na voľný čas na jednom mieste.": "Események, kirándulások, látnivalók és szabadidős ötletek egy helyen.",
+  "So psom": "Kutyával",
+  "Rodina": "Család",
+  "Doprava": "Közlekedés",
+  "🏘️ Mestá a obce": "🏘️ Városok és községek",
+  "Česko a Slovensko na jednom mieste.": "Csehország és Szlovákia egy helyen.",
+  "Prihlásiť": "Bejelentkezés",
+  "🔎 Čo hľadáte? (podujatie, miesto, aktivita...)": "🔎 Mit keresel? (esemény, hely, program...)",
+  "📍 Kde? (mesto, región)": "📍 Hol? (város, régió)",
+  "📅 Ťuknite a vyberte dátum": "📅 Koppints a dátum kiválasztásához",
+  "Kemping": "Kemping",
+  "Podujatia, výlety, zaujímavé miesta a mnohé ďalšie.": "Események, kirándulások, érdekes helyek és sok más.",
+  "Zobraziť mapu": "Térkép megtekintése",
+  "Zobraziť všetky články →": "Összes cikk megtekintése →",
+  "Tipy a inšpirácia": "Tippek és ötletek",
+  "Výlety so psom": "Kutyás kirándulások",
+  "Kam na výlet s deťmi?": "Hová kiránduljunk gyerekekkel?",
+  "Najkrajšie cyklotrasy pre rodiny": "A legszebb családi kerékpárutak",
+  "Kempingy v Česku a na Slovensku": "Kempingek Csehországban és Szlovákiában",
+  "10 najkrajších jesenných výletov": "A 10 legszebb őszi kirándulás",
+  "Hrady a zámky, ktoré sa oplatí navštíviť": "Várak és kastélyok, amelyeket érdemes felkeresni",
+  "Jaskyne, príroda": "Barlangok, természet",
+  "Turistika, výlety": "Túrázás, kirándulások",
+  "Príroda, turistika": "Természet, túrázás",
+  "Skalné mestá, výlety": "Sziklavárosok, kirándulások",
+  "Voda, hory, rodina": "Víz, hegyek, család",
+  "Turistika, cyklistika": "Túrázás, kerékpározás",
+  "🌍 Celé Československo": "🌍 Csehország és Szlovákia",
+  "🇸🇰 Slovensko": "🇸🇰 Szlovákia",
+  "🇨🇿 Česko": "🇨🇿 Csehország",
+  "Vyber krajinu": "Válassz országot",
+  "Vzdialenosť od mesta": "Távolság a várostól",
+  "Vyberte dátum": "Válassz dátumot",
+  "Obľúbené": "Kedvencek",
+  "🗺️ Objavuj na mape": "🗺️ Fedezd fel a térképen",
+  "Všetky podujatia": "Összes esemény",
+  "Vyber si druh podujatia, ktorý ťa zaujíma.": "Válaszd ki az eseménytípust, amely érdekel.",
+  "Koncerty a festivaly": "Koncertek és fesztiválok",
+  "Opýtaj sa Evy ↓": "Kérdezd Évát ↓",
+  "Eva, virtuálna sprievodkyňa": "Éva, virtuális idegenvezető",
+  "🔊 Vypočuj si Evu": "🔊 Hallgasd meg Évát",
+  "📍 Okolie do 10 km": "📍 10 km-es körzetben",
+  "📍 Okolie do 25 km": "📍 25 km-es körzetben",
+  "📍 Okolie do 50 km": "📍 50 km-es körzetben",
+  "📍 Okolie do 100 km": "📍 100 km-es körzetben",
+  "📍 Okolie do 200 km": "📍 200 km-es körzetben",
+  "📍 Akcie v mojom okolí (do 50 km)": "📍 Események a közelemben (50 km-en belül)"
+},
 cs: {
   'Podujatia': 'Události',
   'Turistika': 'Turistika',
@@ -423,26 +588,36 @@ cs: {
   }
 };
 
-if (preklady[lang]) {
+if (preklady[activeLanguage]) {
   document.querySelectorAll('h1,h2,h3,a,button,small').forEach(el => {
     const text = el.textContent.replace(/\s+/g, ' ').trim();
-    if (preklady[lang][text]) {
-      el.textContent = preklady[lang][text];
+    if (preklady[activeLanguage][text]) {
+      el.textContent = preklady[activeLanguage][text];
     }
   });
 }
     document.querySelectorAll('input[placeholder]').forEach(el => {
   const text = el.placeholder.replace(/\s+/g, ' ').trim();
-  if (preklady[lang] && preklady[lang][text]) {
-    el.placeholder = preklady[lang][text];
+  if (preklady[activeLanguage] && preklady[activeLanguage][text]) {
+    el.placeholder = preklady[activeLanguage][text];
   }
 });
-    if (preklady[lang]) {
+    if (preklady[activeLanguage]) {
   document.querySelectorAll('p, label, a, option').forEach(el => {
     const text = el.textContent.replace(/\s+/g, ' ').trim();
-    if (preklady[lang][text]) {
-      el.textContent = preklady[lang][text];
+    if (preklady[activeLanguage][text]) {
+      el.textContent = preklady[activeLanguage][text];
     }
+  });
+}
+const nearbyLabel = preklady[activeLanguage]?.['📍 Akcie v mojom okolí (do {radius} km)'];
+if (nearbyLabel) document.getElementById('nearby-events').dataset.distanceLabel = nearbyLabel;
+
+if (preklady[activeLanguage]) {
+  document.querySelectorAll('[aria-label]').forEach(element => {
+    const label = element.getAttribute('aria-label');
+    const translated = preklady[activeLanguage][label];
+    if (translated) element.setAttribute('aria-label', translated);
   });
 }
 </script>
