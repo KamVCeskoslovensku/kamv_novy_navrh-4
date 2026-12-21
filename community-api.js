@@ -21,13 +21,14 @@ async function checked(response) {
   throw error;
 }
 
-async function readConfig() {
+export async function readConfig() {
   // This stable preview address belongs to the test branch. Use its public
   // database key even when Vercel does not expose the build environment.
   if (location.hostname === 'kamvnovynavrh-4-git-test-turisticka-komunita-slavkovskypal-6740.vercel.app') {
     return {
       url: 'https://kybpriwidaepnhmpefsm.supabase.co',
-      key: 'sb_publishable_yUhd9HXq7PFf_DNIy5H-Kw_z4IVgNcG'
+      key: 'sb_publishable_yUhd9HXq7PFf_DNIy5H-Kw_z4IVgNcG',
+      owner: '4e51fb62-8f97-45f9-ae09-d5935b41edee'
     };
   }
   const response = await checked(await fetch('/api/community-config', { cache: 'no-store' }));
