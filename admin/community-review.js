@@ -8,7 +8,7 @@ export function communityReview(panel, getToken) {
   const winners = node('div');
   const filter = node('select', undefined, { ariaLabel: 'Stav komunitného príspevku' });
   for (const [value, label] of Object.entries(statusLabel)) {
-    if (value !== 'draft') filter.append(node('option', label, { value }));
+    filter.append(node('option', value === 'draft' ? 'Moje rozpracované' : label, { value }));
   }
   filter.value = 'pending';
   let api, version = 0, offset = 0;
@@ -84,6 +84,25 @@ export function communityReview(panel, getToken) {
       node('p', 'Súhlas s propagáciou na sociálnych sieťach: ' + (post.promotion_consent ? 'áno' : 'nie')));
     if (post.reason) card.append(node('p', post.reason, { className: 'review-description' }));
     card.append(...await Promise.all(slots(post).map(media => mediaFigure(api, media, post, true))));
+    if (post.status === 'draft' && post.user_id === api.owner) {
+      const feedback = node('p', '', { role: 'status' });
+      card.append(node('button', 'Odoslať koncept na schválenie', { type: 'button', onclick: async event => {
+        const button = event.currentTarget;
+        const session = getToken();
+        button.disabled = true;
+        feedback.textContent = 'Overujem uložené súbory…';
+        try {
+          await api.submit(post.id);
+          if (getToken() !== session || !card.isConnected) return;
+          filter.value = 'pending';
+          await load();
+        } catch (error) {
+          feedback.textContent = error.message;
+        } finally {
+          button.disabled = false;
+        }
+      }}), feedback);
+    }
     if (post.status !== 'pending') return card;
     const reason = node('textarea', undefined, { maxLength: 2000, rows: 4 });
     const label = node('label', 'Dôvod zamietnutia alebo vrátenia');
@@ -121,7 +140,8 @@ export function communityReview(panel, getToken) {
     message.textContent = 'Načítavam…';
     try {
       api ??= await connect(getToken);
-      const query = '?status=eq.' + filter.value + '&order=created_at.desc,id.desc&limit=20&offset=' + offset;
+      const ownDrafts = filter.value === 'draft' ? '&user_id=eq.' + encodeURIComponent(api.owner) : '';
+      const query = '?status=eq.' + filter.value + ownDrafts + '&order=created_at.desc,id.desc&limit=20&offset=' + offset;
       const posts = await (await api.request(collection + query)).json();
       const cards = await Promise.all(posts.map(cardFor));
       if (current !== version || !getToken()) return;
