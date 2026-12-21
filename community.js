@@ -45,8 +45,13 @@ async function identify() {
   if (user?.is_anonymous) clearSession();
 }
 
+const returnKey = 'kamv_community_signin_return';
+let returnToGallery = false;
+let scrollToGalleryAfterSignIn = false;
+
 for (const link of document.querySelectorAll('[data-upload]')) {
   link.addEventListener('click', () => {
+    returnToGallery = false;
     const field = user ? form.elements[link.dataset.upload] : login.elements.email;
     if (!field.closest('[hidden]')) requestAnimationFrame(() => field.focus({ preventScroll: true }));
   });
@@ -117,7 +122,13 @@ async function loadGallery() {
     gallery.append(node('p', 'Hlasovanie sa začne, keď bude v galérii schválená fotografia.'));
   } else if (!galleryOffset && !user) {
     const prompt = node('p');
-    const signIn = node('a', 'Prihlásiť sa a hlasovať', { href: '#pridat' });
+    const signIn = node('a', 'Prihlásiť sa a hlasovať', {
+      href: '#pridat',
+      onclick: () => {
+        returnToGallery = true;
+        requestAnimationFrame(() => login.elements.email.focus({ preventScroll: true }));
+      }
+    });
     prompt.append(signIn);
     gallery.append(prompt);
   }
@@ -202,6 +213,11 @@ login.onsubmit = async event => {
     await api.json('/auth/v1/otp?redirect_to=' + encodeURIComponent(redirect), {
       email: login.elements.email.value.trim(), create_user: event.submitter?.value === 'register'
     });
+    if (returnToGallery) {
+      localStorage.setItem(returnKey, String(Date.now()));
+    } else {
+      localStorage.removeItem(returnKey);
+    }
     report('Skontroluj e-mail. Ak je požiadavka platná, príde odkaz na prihlásenie.');
   } catch (error) {
     const signingIn = event.submitter?.value !== 'register';
@@ -239,7 +255,11 @@ try {
   if (['magiclink', 'signup'].includes(fragment.get('type')) &&
       fragment.has('access_token') && fragment.has('refresh_token')) {
     await session(Object.fromEntries(fragment));
-    history.replaceState(null, '', location.pathname + '#pridat');
+    const requestedAt = Number(localStorage.getItem(returnKey));
+    localStorage.removeItem(returnKey);
+    const age = Date.now() - requestedAt;
+    scrollToGalleryAfterSignIn = requestedAt > 0 && age >= 0 && age <= 3_600_000;
+    history.replaceState(null, '', location.pathname + (scrollToGalleryAfterSignIn ? '#galeria-sekcia' : '#pridat'));
   } else if (fragment.has('error')) {
     report('Odkaz už vypršal alebo je neplatný. Vyžiadaj si nový.');
     history.replaceState(null, '', location.pathname + '#pridat');
@@ -256,6 +276,7 @@ try {
   login.hidden = Boolean(user);
   logout.hidden = form.hidden = mine.hidden = !user;
   const results = await Promise.allSettled([loadGallery(), loadWinner(), ...(user ? [loadMine()] : [])]);
+  if (user && scrollToGalleryAfterSignIn) byId('galeria-sekcia').scrollIntoView();
   if (results[0].status === 'rejected') gallery.textContent = 'Galériu sa nepodarilo načítať.';
   if (results[1].status === 'rejected') winner.textContent = 'Výsledok sa nepodarilo načítať.';
   if (results[2]?.status === 'rejected') byId('community-posts').textContent = 'Príspevky sa nepodarilo načítať.';
