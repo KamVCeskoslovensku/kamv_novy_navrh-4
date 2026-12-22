@@ -1,0 +1,14 @@
+{
+  "functions": {
+    "api/community-submit.js": {
+      "includeFiles": "node_modules/@derhuerst/ffprobe-static/ffprobe",
+      "maxDuration": 60
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/app/komunita.html",
+      "destination": "/komunita.html"
+    }
+  ]
+}
