@@ -32,7 +32,9 @@ export function communityReview(panel, getToken) {
     event.preventDefault();
     const button = form.querySelector('button[type="submit"]');
     button.disabled = true;
-    const report = text => { intakeMessage.textContent = text; };
+    const report = (text, values) => {
+      intakeMessage.textContent = values ? text.replace(/\{(\w+)\}/g, (_, key) => values[key]) : text;
+    };
     try {
       api ??= await connect(getToken);
       await submitExperience(api, form.elements, report);

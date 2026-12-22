@@ -136,7 +136,7 @@
   <h2>🏍️ Motoristické podujatia</h2>
   <div id="moto-list"></div>
 </section>
-<section class="content-section" id="komunita"><h2>📸 Česko a Slovensko vašimi očami</h2><p>Fotografie, videá a zážitky našej turistickej komunity.</p><a href="komunita.html" style="display:inline-block;background:#176348;color:white;padding:12px 18px;border-radius:12px;text-decoration:none">Objaviť komunitu a pridať zážitok →</a></section>
+<section class="content-section" id="komunita"><h2>📸 Česko a Slovensko vašimi očami</h2><p>Fotografie, videá a zážitky našej turistickej komunity.</p><a href="komunita.html" data-community-link style="display:inline-block;background:#176348;color:white;padding:12px 18px;border-radius:12px;text-decoration:none">Objaviť komunitu a pridať zážitok →</a></section>
 <section id="moto" class="content-section">
   <details id="moto-panel"><summary class="moto-toggle"><span aria-hidden="true">🏍️</span><span>Mototuristika Česko &amp; Slovensko<small>Otvoriť alebo skryť mototrasy</small></span></summary><div class="moto-content">
   <p>Objavuj najkrajšie mototrasy, serpentíny, hrady a zastávky pre motorkárov.</p>
@@ -323,6 +323,11 @@
 <script src="eva.js"></script>
   <script>
 const lang = new URLSearchParams(location.search).get('lang') || 'sk';
+if (['cs', 'en', 'pl', 'hu'].includes(lang)) {
+  document.querySelectorAll('[data-community-link]').forEach(link => {
+    link.href = 'komunita.html?lang=' + lang;
+  });
+}
 
 const preklady = {
 cs: {

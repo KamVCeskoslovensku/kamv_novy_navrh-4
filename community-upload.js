@@ -51,7 +51,7 @@ export function createSubmission() {
     const uploadSlots = slots(draft.post);
     for (const [index, media] of uploadSlots.entries()) {
       if (draft.uploaded.has(index)) continue;
-      report('Nahrávam súbor ' + (index + 1) + ' z ' + files.length + '…');
+      report('Nahrávam súbor {current} z {total}…', { current: index + 1, total: files.length });
       try {
         await api.upload(media, files[index]);
       } catch (error) {

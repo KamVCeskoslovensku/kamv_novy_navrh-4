@@ -10,19 +10,25 @@ export const slots = post => [
 export const statusLabel = { draft: 'Rozpracovaný', pending: 'Čaká na schválenie',
   approved: 'Zverejnený', rejected: 'Zamietnutý', returned: 'Vrátený na prepracovanie' };
 
-const weekDateFormat = new Intl.DateTimeFormat('sk-SK', {
-  day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'UTC'
-});
-
-export function formatVotingWeek(week) {
+export function formatVotingWeek(week, language = 'sk') {
+  const format = new Intl.DateTimeFormat(language, {
+    day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'UTC'
+  });
   const firstDay = new Date(week + 'T00:00:00Z');
   const lastDay = new Date(firstDay);
-  lastDay.setUTCDate(lastDay.getUTCDate() + 6);
-  return weekDateFormat.formatRange(firstDay, lastDay);
+  lastDay.setUTCDate(firstDay.getUTCDate() + 6);
+  return format.formatRange(firstDay, lastDay);
 }
 
 export const node = (tag, text, props = {}) => Object.assign(document.createElement(tag),
   { ...(text === undefined ? {} : { textContent: text }), ...props });
+
+function requestDeadline() {
+  if (typeof AbortSignal.timeout === 'function') return AbortSignal.timeout(15_000);
+  const controller = new AbortController();
+  setTimeout(() => controller.abort(), 15_000);
+  return controller.signal;
+}
 
 async function checked(response) {
   if (response.ok) return response;
@@ -42,15 +48,15 @@ export async function readConfig() {
       owner: '4e51fb62-8f97-45f9-ae09-d5935b41edee'
     };
   }
-  const response = await checked(await fetch('/api/community-config', { cache: 'no-store' }));
+  const response = await checked(await fetch('/api/community-config', { cache: 'no-store', signal: requestDeadline() }));
   return response.json();
 }
 
 export async function connect(token = () => '') {
   const { url, key, owner } = await readConfig();
-  async function request(path, options = {}) {
+  async function request(path, { signal = requestDeadline(), ...options } = {}) {
     const access = token();
-    return checked(await fetch(url + path, { ...options, headers: {
+    return checked(await fetch(url + path, { ...options, signal, headers: {
       apikey: key, ...(access ? { Authorization: 'Bearer ' + access } : {}),
       ...options.headers
     }}));
@@ -71,7 +77,7 @@ export async function connect(token = () => '') {
       return r.status === 204 ? undefined : r.json();
     },
     upload: (media, file) => request('/storage/v1/object/' + media.bucket + '/' + media.path, {
-      method: 'POST', headers: { 'Content-Type': file.type, 'x-upsert': 'false' }, body: file
+      method: 'POST', signal: null, headers: { 'Content-Type': file.type, 'x-upsert': 'false' }, body: file
     }),
     submit: async id => checked(await fetch('/api/community-submit', {
       method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token() },
