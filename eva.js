@@ -1,3 +1,31 @@
+const evaTranslations = {
+  "Opýtaj sa Evy": ["Zeptej se Evy", "Ask Eva", "Zapytaj Evę", "Kérdezd Évát"],
+  "Zatiaľ ti pomôžem s orientáciou a vyhľadávaním v aplikácii.": ["Pomůžu ti s orientací a vyhledáváním v aplikaci.", "I can help you find your way around the app and search.", "Pomogę Ci poruszać się po aplikacji i korzystać z wyszukiwarki.", "Segítek eligazodni és keresni az alkalmazásban."],
+  "Otázka pre Evu": ["Otázka pro Evu", "Question for Eva", "Pytanie do Evy", "Kérdés Évához"],
+  "Kam na výlet alebo podujatie?": ["Kam na výlet nebo na akci?", "Where can I go for a trip or an event?", "Dokąd na wycieczkę lub wydarzenie?", "Hová menjek kirándulni vagy programra?"],
+  "Odoslať": ["Odeslat", "Send", "Wyślij", "Küldés"],
+  "Ty": ["Ty", "You", "Ty", "Te"],
+  "Môžem vyhľadať dostupné podujatia do {radius} km. Na vyhľadanie potrebujem tvoju polohu.": ["Mohu vyhledat akce do {radius} km. Potřebuji k tomu tvoji polohu.", "I can find events within {radius} km. I’ll need your location to search.", "Mogę wyszukać wydarzenia w promieniu {radius} km. Potrzebuję Twojej lokalizacji.", "{radius} km-es körzetben kereshetek programokat. Ehhez szükségem van a tartózkodási helyedre."],
+  "Vyhľadať podujatia v okolí": ["Vyhledat akce v okolí", "Find nearby events", "Znajdź wydarzenia w okolicy", "Közeli programok keresése"],
+  "Obľúbené kategórie nájdeš v časti Uložené.": ["Oblíbené kategorie najdeš v části Uložené.", "You’ll find your favorite categories in Saved.", "Ulubione kategorie znajdziesz w sekcji Zapisane.", "A kedvenc kategóriáidat a Mentett elemek között találod."],
+  "Otvoriť uložené": ["Otevřít uložené", "Open saved items", "Otwórz zapisane", "Mentett elemek megnyitása"],
+  "Skúsime vyhľadávanie na našom webe podľa tvojej otázky.": ["Zkusíme vyhledat odpověď na našem webu.", "Let’s search our website for your question.", "Spróbujmy wyszukać odpowiedź na naszej stronie.", "Keressünk választ a kérdésedre a weboldalunkon."],
+  "Vyhľadať na webe": ["Vyhledat na webu", "Search the website", "Szukaj na stronie", "Keresés a weboldalon"],
+  "Zatiaľ viem pomôcť s podujatiami v okolí, vyhľadávaním výletov a uloženými kategóriami. Čo z toho potrebuješ?": ["Pomůžu ti najít akce v okolí, výlety nebo uložené kategorie. Co hledáš?", "I can help with nearby events, trips, and saved categories. What are you looking for?", "Mogę pomóc znaleźć wydarzenia w okolicy, wycieczki lub zapisane kategorie. Czego szukasz?", "Segíthetek közeli programokat, kirándulásokat vagy mentett kategóriákat keresni. Mit keresel?"],
+  "Kam dnes spolu vyrazíme?": ["Kam dnes spolu vyrazíme?", "Where shall we go today?", "Dokąd dziś wyruszymy?", "Hová induljunk ma?"],
+  "🔊 Vypočuj si Evu": ["🔊 Poslechni si Evu", "🔊 Listen to Eva", "🔊 Posłuchaj Evy", "🔊 Hallgasd meg Évát"],
+  "Prehrávanie zastavené.": ["Přehrávání zastaveno.", "Playback stopped.", "Odtwarzanie zatrzymane.", "A lejátszás leállt."],
+  "Eva ťa víta…": ["Eva tě vítá…", "Eva welcomes you…", "Eva Cię wita…", "Éva üdvözöl…"],
+  "⏹ Zastaviť hlas Evy": ["⏹ Zastavit hlas Evy", "⏹ Stop Eva’s voice", "⏹ Zatrzymaj głos Evy", "⏹ Éva hangjának leállítása"],
+  "Nahrávka Evy zatiaľ nie je dostupná.": ["Nahrávka Evy zatím není dostupná.", "Eva’s recording is currently unavailable.", "Nagranie Evy jest obecnie niedostępne.", "Éva felvétele jelenleg nem érhető el."],
+};
+
+function evaText(message) {
+  const locale = document.documentElement.lang;
+  const index = ["cs", "en", "pl", "hu"].indexOf(locale);
+  return evaTranslations[message]?.[index] ?? message;
+}
+
 const evaNormalize = (text) =>
   String(text)
     .normalize("NFD")
@@ -11,7 +39,7 @@ const evaWebSearch = document.getElementById("hlavny-vyhladavac");
     audio = document.getElementById("eva-audio");
   photo.insertAdjacentElement("afterend", audio);
   function reset() {
-    b.textContent = "🔊 Vypočuj si Evu";
+    b.textContent = evaText("🔊 Vypočuj si Evu");
     audio.hidden = true;
     audio.style.display = "none";
     photo.style.display = "";
@@ -22,17 +50,17 @@ const evaWebSearch = document.getElementById("hlavny-vyhladavac");
       audio.pause();
       audio.currentTime = 0;
       reset();
-      status.textContent = "Prehrávanie zastavené.";
+      status.textContent = evaText("Prehrávanie zastavené.");
       return;
     }
     audio.hidden = false;
     audio.style.display = "block";
     photo.style.display = "none";
-    status.textContent = "Eva ťa víta…";
-    b.textContent = "⏹ Zastaviť hlas Evy";
+    status.textContent = evaText("Eva ťa víta…");
+    b.textContent = evaText("⏹ Zastaviť hlas Evy");
     audio.play().catch(() => {
       reset();
-      status.textContent = "Nahrávka Evy zatiaľ nie je dostupná.";
+      status.textContent = evaText("Nahrávka Evy zatiaľ nie je dostupná.");
     });
   }
   audio.addEventListener("ended", () => {
@@ -42,7 +70,7 @@ const evaWebSearch = document.getElementById("hlavny-vyhladavac");
   audio.addEventListener("error", () => {
     reset();
     status.hidden = false;
-    status.textContent = "Nahrávka Evy zatiaľ nie je dostupná.";
+    status.textContent = evaText("Nahrávka Evy zatiaľ nie je dostupná.");
   });
   b.addEventListener("click", speak);
   photo.addEventListener("click", speak);
@@ -58,9 +86,16 @@ const evaWebSearch = document.getElementById("hlavny-vyhladavac");
   talk.insertAdjacentElement("afterend", panel);
   const log = panel.querySelector("#eva-log"),
     q = panel.querySelector("#eva-question");
+  document.addEventListener("DOMContentLoaded", () => {
+    panel.querySelector("strong").textContent = evaText("Opýtaj sa Evy");
+    panel.querySelector("p").textContent = evaText("Zatiaľ ti pomôžem s orientáciou a vyhľadávaním v aplikácii.");
+    q.setAttribute("aria-label", evaText("Otázka pre Evu"));
+    q.placeholder = evaText("Kam na výlet alebo podujatie?");
+    panel.querySelector('button[type="submit"]').textContent = evaText("Odoslať");
+  });
   let intent = "",
     radius = 50,
-    category = "all";
+    category = null;
   function line(who, msg) {
     const p = document.createElement("p");
     p.style.cssText =
@@ -78,48 +113,41 @@ const evaWebSearch = document.getElementById("hlavny-vyhladavac");
     log.append(b);
   }
   function answer(raw) {
-    line("Ty", raw);
+    line(evaText("Ty"), raw);
     const s = evaNormalize(raw);
     const km = s.match(/\b(10|25|50|100)\s*km/);
     if (km) radius = Number(km[1]);
     const cats = [
-      ["koncert|hudb|festival", "koncert"],
-      ["sport|futbal", "sport"],
-      ["moto", "moto"],
-      ["det|rodin", "rodin"],
-      ["trh|jarmok", "trh"],
-      ["kultur|divadl", "kultur"],
-      ["gastro|jedl", "gastro"],
+      [/koncert|concert|hudb|music|muzyk|festival|festiwal|fesztival/, "music", "hudb"],
+      [/sport|futbal|football|pilka|foci/, "sport", "sport"],
+      [/moto/, "moto", "moto"],
+      [/det|rodin|family|rodzin|csalad/, "family", "rodin"],
+      [/trh|jarm|fair|vasar/, "fair", "trh"],
+      [/kultur|cultur|divadl|theat|teatr|szinhaz/, "culture", "kultur"],
+      [/gastro|jedl|food|kulin|gasztro/, "food", "gastro"],
     ];
-    const cat = cats.find((x) => new RegExp(x[0]).test(s));
-    if (cat) category = cat[1];
+    const cat = cats.find((x) => x[0].test(s));
+    if (cat) category = cat;
     if (
-      /podujat|akci|koncert|festival|okol|bliz|\bkm\b/.test(s) ||
+      /podujat|akci|akce|event|wydarzen|program|rendezveny|koncert|concert|festival|festiwal|fesztival|okol|bliz|nearby|kozel|\bkm\b/.test(s) ||
       (intent === "near" && cat)
     ) {
       intent = "near";
       line(
         "Eva",
-        "Môžem vyhľadať dostupné podujatia do " +
-          radius +
-          " km. Na vyhľadanie potrebujem tvoju polohu.",
+        evaText("Môžem vyhľadať dostupné podujatia do {radius} km. Na vyhľadanie potrebujem tvoju polohu.").replace("{radius}", radius),
       );
-      action("Vyhľadať podujatia v okolí", () => {
+      action(evaText("Vyhľadať podujatia v okolí"), () => {
         if (evaWebSearch) {
           document.getElementById("search-radius").value = String(radius);
           document.getElementById("search-what").value = "";
-          const categoryButton = [
-            ...document.querySelectorAll("[data-event-type]"),
-          ].find((button) =>
-            evaNormalize(button.textContent).includes(category),
-          );
-          categoryButton?.click();
+          document.querySelector('[data-event-type="' + (category?.[1] ?? "all") + '"]')?.click();
           document.getElementById("nearby-events").click();
           return;
         }
         nearRadius.value = String(radius);
-        const opt = [...kind.options].find((o) =>
-          evaNormalize(o.textContent).includes(category),
+        const opt = category && [...kind.options].find((o) =>
+          o.value.split("|").includes(category[2]),
         );
         kind.value = opt ? opt.value : "all";
         nearbyButton.click();
@@ -129,9 +157,9 @@ const evaWebSearch = document.getElementById("hlavny-vyhladavac");
       });
       return;
     }
-    if (/uloz|oblub/.test(s)) {
-      line("Eva", "Obľúbené kategórie nájdeš v časti Uložené.");
-      action("Otvoriť uložené", () =>
+    if (/uloz|oblub|saved|favorite|ulubion|zapisan|mentett|kedvenc/.test(s)) {
+      line("Eva", evaText("Obľúbené kategórie nájdeš v časti Uložené."));
+      action(evaText("Otvoriť uložené"), () =>
         evaWebSearch
           ? (location.hash = "moje-vylety")
           : document
@@ -141,11 +169,11 @@ const evaWebSearch = document.getElementById("hlavny-vyhladavac");
       return;
     }
     if (
-      /vylet|hrad|turist|cykl|zoo|prirod|det|rodin|ubyt|hlad|kde|map/.test(s)
+      /vylet|trip|hiking|wyciecz|kirandul|tura|hrad|castle|zamek|varak|turist|cykl|zoo|prirod|det|rodin|ubyt|hlad|kde|map|terkep/.test(s)
     ) {
       intent = "search";
-      line("Eva", "Skúsime vyhľadávanie na našom webe podľa tvojej otázky.");
-      action("Vyhľadať na webe", () => {
+      line("Eva", evaText("Skúsime vyhľadávanie na našom webe podľa tvojej otázky."));
+      action(evaText("Vyhľadať na webe"), () => {
         if (evaWebSearch) {
           document.getElementById("search-what").value = raw;
           evaWebSearch.querySelector(".search-buttons button").click();
@@ -160,7 +188,7 @@ const evaWebSearch = document.getElementById("hlavny-vyhladavac");
     }
     line(
       "Eva",
-      "Zatiaľ viem pomôcť s podujatiami v okolí, vyhľadávaním výletov a uloženými kategóriami. Čo z toho potrebuješ?",
+      evaText("Zatiaľ viem pomôcť s podujatiami v okolí, vyhľadávaním výletov a uloženými kategóriami. Čo z toho potrebuješ?"),
     );
   }
   panel.querySelector("form").onsubmit = (e) => {
@@ -172,7 +200,7 @@ const evaWebSearch = document.getElementById("hlavny-vyhladavac");
     }
   };
   video.addEventListener("ended", () => {
-    if (!log.children.length) line("Eva", "Kam dnes spolu vyrazíme?");
+    if (!log.children.length) line("Eva", evaText("Kam dnes spolu vyrazíme?"));
     panel.scrollIntoView({ behavior: "smooth" });
   });
 })();
