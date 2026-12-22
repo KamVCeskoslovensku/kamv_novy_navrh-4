@@ -104,6 +104,12 @@ export function communityReview(panel, getToken) {
         }
       }}), feedback);
     }
+    if (post.status === 'approved') {
+      const galleryLink = node('a', 'Otvoriť galériu', { href: '/komunita.html#galeria-sekcia' });
+      const galleryAction = node('p');
+      galleryAction.append(galleryLink);
+      card.append(galleryAction);
+    }
     if (post.status !== 'pending') return card;
     const reason = node('textarea', undefined, { maxLength: 2000, rows: 4 });
     const label = node('label', 'Dôvod zamietnutia alebo vrátenia');
