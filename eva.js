@@ -18,6 +18,8 @@ const evaTranslations = {
   "Eva ťa víta…": ["Eva tě vítá…", "Eva welcomes you…", "Eva Cię wita…", "Éva üdvözöl…"],
   "⏹ Zastaviť hlas Evy": ["⏹ Zastavit hlas Evy", "⏹ Stop Eva’s voice", "⏹ Zatrzymaj głos Evy", "⏹ Éva hangjának leállítása"],
   "Nahrávka Evy zatiaľ nie je dostupná.": ["Nahrávka Evy zatím není dostupná.", "Eva’s recording is currently unavailable.", "Nagranie Evy jest obecnie niedostępne.", "Éva felvétele jelenleg nem érhető el."],
+  "Našla som miesto {place}.": ["Našla jsem místo {place}.", "I found {place}.", "Znalazłam miejsce {place}.", "Megtaláltam ezt a helyet: {place}."],
+  "Otvoriť výlet": ["Otevřít výlet", "View destination", "Zobacz miejsce", "Úti cél megnyitása"],
 };
 
 function evaText(message) {
@@ -113,21 +115,30 @@ const evaWebSearch = document.getElementById("hlavny-vyhladavac");
     log.append(b);
     log.scrollTop = log.scrollHeight;
   }
-  function offerSearch(raw) {
-    action(evaText("Vyhľadať na webe"), () => {
+  function offerSearch(raw, destination = false) {
+    action(evaText(destination ? "Otvoriť výlet" : "Vyhľadať na webe"), () => {
       if (evaWebSearch) {
+        if (destination) document.getElementById("search-country").value = "all";
         document.getElementById("search-what").value = raw;
         evaWebSearch.querySelector(".search-buttons button").click();
         return;
       }
       location.href =
         "../hladat.html?" +
-        new URLSearchParams({ country, what: raw, fromapp: "search", lang: document.documentElement.lang }) +
+        new URLSearchParams({ country: destination ? "all" : country, what: raw, fromapp: "search", lang: document.documentElement.lang }) +
         "#hlavny-vyhladavac";
     });
   }
   function answer(raw) {
     line(evaText("Ty"), raw);
+    const destinations = findTripDestinations(raw);
+    if (destinations.length === 1) {
+      const [, name] = destinations[0];
+      intent = "search";
+      line("Eva", evaText("Našla som miesto {place}.").replace("{place}", () => name));
+      offerSearch(name, true);
+      return;
+    }
     const s = evaNormalize(raw);
     const km = s.match(/\b(10|25|50|100)\s*km/);
     if (km) radius = Number(km[1]);
