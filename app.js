@@ -273,9 +273,9 @@ if (motoList) {
     if(moto)moto.hidden=type!=='moto'||country!=='all'||!!where||gpsMode;
     document.getElementById('nearby-results')?.replaceChildren();
     document.getElementById('search-result')?.remove();
-    list.replaceChildren();status.textContent='Vyhľadávam podujatia…';
+    list.replaceChildren();status.textContent=eventText('Vyhľadávam podujatia…');
     let center=gpsMode?gpsCenter:null;
-    if(gpsMode&&!center){status.textContent=gpsPending?'Zisťujem aktuálnu polohu…':'Poloha nie je dostupná. Povoľ GPS a skús znova.';return;}
+    if(gpsMode&&!center){status.textContent=gpsPending?eventText('Zisťujem aktuálnu polohu…'):eventText('Poloha nie je dostupná. Povoľ GPS a skús znova.');return;}
     if(where&&!gpsMode){
       const key=country+'|'+normalizeEvent(where);
       try{
@@ -340,12 +340,17 @@ if (motoList) {
       return {...p,km};
     }).filter(p=>!where||center||normalizeEvent(p.mesto).includes(normalizeEvent(where))).sort((a,b)=>(a.km??Infinity)-(b.km??Infinity)||Date.parse(a.datum)-Date.parse(b.datum));
     if(gpsMode)matches=matches.filter(p=>Number.isFinite(p.km)&&p.km<=radius);
-    status.textContent=(gpsMode?'Do '+radius+' km od tvojej polohy • ':'')+(where&&!center?'Mesto sa nepodarilo lokalizovať. Zobrazujem iba zhodu názvu mesta. ':'')+'Nájdené podujatia: '+matches.length+(center?' • vzdialenosť vzdušnou čiarou od '+center.name:'');
+    status.textContent = [
+      gpsMode && eventText('Do {radius} km od tvojej polohy', {radius}),
+      where && !center && eventText('Mesto sa nepodarilo lokalizovať. Zobrazujem iba zhodu názvu mesta.'),
+      eventText('Nájdené podujatia: {count}', {count: matches.length}),
+      center && !gpsMode && eventText('vzdialenosť vzdušnou čiarou od {place}', {place: center.name}),
+    ].filter(Boolean).join(' • ');
     function appendGroup(label,items){
       if(label){const heading=document.createElement('h3');heading.textContent=label+' ('+items.length+')';heading.style.gridColumn='1/-1';list.append(heading);}
-      if(!items.length){const empty=document.createElement('p');empty.textContent='V dostupných zdrojoch nie sú podujatia.';list.append(empty);return;}
+      if(!items.length){const empty=document.createElement('p');empty.textContent=eventText('V dostupných zdrojoch nie sú podujatia.');list.append(empty);return;}
       let shown=0;
-      const more=document.createElement('button');more.type='button';more.textContent='Zobraziť ďalšie podujatia';more.style.gridColumn='1/-1';
+      const more=document.createElement('button');more.type='button';more.textContent=eventText('Zobraziť ďalšie podujatia');more.style.gridColumn='1/-1';
       function batch(){
         more.remove();
         for(const p of items.slice(shown,shown+30)){
@@ -356,11 +361,11 @@ if (motoList) {
           const symbol=/vianoc|vanoc|advent|mikulas/.test(category)?'🎄':patterns.fair.test(category)?'🎡':patterns.music.test(category)?'🎵':patterns.sport.test(category)?'⚽':patterns.moto.test(category)?'🏍️':patterns.family.test(category)?'🎈':patterns.food.test(category)?'🍽️':'🎭';
           const illustration=document.createElement('div');
           const emoji=document.createElement('div');emoji.textContent=symbol;emoji.style.fontSize='54px';emoji.setAttribute('aria-hidden','true');
-          const label=document.createElement('small');label.textContent='Ilustračná grafika';
+          const label=document.createElement('small');label.textContent=eventText('Ilustračná grafika');
           illustration.append(emoji,label);visual.append(illustration);card.append(visual);
           const raw=typeof p.obrazok==='string'?p.obrazok:p.obrazok?.url||p.obrazok?.src;
-          if(raw)try{const u=new URL(raw,p.zdroj==='Pútač.sk'?'https://putac.sk/':p.url);if(u.protocol==='https:'){const img=document.createElement('img');img.alt=p.nazov||'Podujatie';img.loading='lazy';img.style.cssText='width:100%;max-height:240px;object-fit:contain;border-radius:10px;display:none';img.referrerPolicy='no-referrer';img.onload=()=>{illustration.hidden=true;img.style.display='block';visual.style.padding='0';visual.style.background='transparent';};img.onerror=()=>img.remove();visual.append(img);img.src=u.href;}}catch{}
-          const h=document.createElement('h3');h.textContent=p.nazov;card.append(h);
+          if(raw)try{const u=new URL(raw,p.zdroj==='Pútač.sk'?'https://putac.sk/':p.url);if(u.protocol==='https:'){const img=document.createElement('img');img.alt=eventText(p.nazov)||eventText('Podujatie');img.loading='lazy';img.style.cssText='width:100%;max-height:240px;object-fit:contain;border-radius:10px;display:none';img.referrerPolicy='no-referrer';img.onload=()=>{illustration.hidden=true;img.style.display='block';visual.style.padding='0';visual.style.background='transparent';};img.onerror=()=>img.remove();visual.append(img);img.src=u.href;}}catch{}
+          const h=document.createElement('h3');h.textContent=eventText(p.nazov);card.append(h);
           const info=document.createElement('p');
           const start = String(p.datum).slice(0, 10);
           const end = String(p.koniec || p.datum).slice(0, 10);
@@ -369,16 +374,16 @@ if (motoList) {
           const dates = end > start && Number.isFinite(Date.parse(end))
             ? date + ' – ' + new Date(end).toLocaleDateString(document.documentElement.lang || 'sk', dateOptions)
             : date;
-          info.textContent=[dates,p.mesto,p.km===null?'':p.km.toFixed(1)+' km',p.kategoria].filter(Boolean).join(' • ');card.append(info);
-          try{const u=new URL(p.url);if(['https:','http:'].includes(u.protocol)){const a=document.createElement('a');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Podrobnosti →';card.append(a);}}catch{}
+          info.textContent=[dates,p.mesto,p.km===null?'':new Intl.NumberFormat(document.documentElement.lang, {minimumFractionDigits: 1, maximumFractionDigits: 1}).format(p.km)+' km',eventText(p.kategoria)].filter(Boolean).join(' • ');card.append(info);
+          try{const u=new URL(p.url);if(['https:','http:'].includes(u.protocol)){const a=document.createElement('a');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=eventText('Podrobnosti →');card.append(a);}}catch{}
           group.append(card);
         }
         shown+=30;if(shown<items.length)group.append(more);
       }
       const group=document.createElement('div');group.style.cssText='grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px';list.append(group);more.onclick=batch;batch();
     }
-    if(gpsMode){appendGroup('Do '+radius+' km',matches);}
-    else if(center){appendGroup('Do '+radius+' km',matches.filter(p=>p.km!==null&&p.km<=radius));appendGroup(radius+'+ km – vzdialenejšie podujatia',matches.filter(p=>p.km!==null&&p.km>radius));const unknown=matches.filter(p=>p.km===null&&normalizeEvent(p.mesto).includes(normalizeEvent(where)));if(unknown.length)appendGroup('V meste – vzdialenosť neznáma',unknown);}
+    if(gpsMode){appendGroup(eventText('Do {radius} km', {radius}),matches);}
+    else if(center){appendGroup(eventText('Do {radius} km', {radius}),matches.filter(p=>p.km!==null&&p.km<=radius));appendGroup(eventText('{radius}+ km – vzdialenejšie podujatia', {radius}),matches.filter(p=>p.km!==null&&p.km>radius));const unknown=matches.filter(p=>p.km===null&&normalizeEvent(p.mesto).includes(normalizeEvent(where)));if(unknown.length)appendGroup(eventText('V meste – vzdialenosť neznáma'),unknown);}
     else appendGroup('',matches);
   }
   const gpsButton=document.getElementById('nearby-events'), gpsRadius=document.getElementById('search-radius');
