@@ -60,9 +60,10 @@ async function verifyFile(response, path, video) {
 module.exports = async function submit(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).end();
-  const { url, key } = communityConfig();
-  const secret = process.env.KAMV_SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key || !secret) return res.status(503).json({ message: 'Odosielanie zatiaľ nie je nastavené.' });
+  const { url, key, secret } = communityConfig();
+  if (!url || !key?.startsWith('sb_publishable_') || !secret) {
+    return res.status(503).json({ message: 'Odosielanie zatiaľ nie je nastavené.' });
+  }
   const authorization = req.headers.authorization;
   const id = req.body?.id;
   if (!authorization?.startsWith('Bearer ')) return res.status(401).json({ message: 'Najprv sa prihlás.' });
