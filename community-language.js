@@ -88,6 +88,22 @@ const strings = [
   ['Administrácia komunity', 'Správa komunity', 'Community administration', 'Administracja społeczności', 'Közösségi adminisztráció'],
   ['Týždeň {date}', 'Týden {date}', 'Week of {date}', 'Tydzień {date}', 'Hét: {date}'],
   ['Počet hlasov: {count}', 'Počet hlasů: {count}', 'Votes: {count}', 'Liczba głosów: {count}', 'Szavazatok száma: {count}'],
+  ["Ukáž nám krásy Slovenska a Česka svojimi očami. Bez ďalšej registrácie na našom webe nám pošli fotografiu alebo video súkromnou správou.", "Ukaž nám krásy Slovenska a Česka svýma očima. Pošli nám fotografii nebo video soukromou zprávou bez další registrace na našem webu.", "Show us Slovakia and Czechia through your eyes. Send us a photo or video in a private message without registering on our website.", "Pokaż nam piękno Słowacji i Czech swoimi oczami. Wyślij nam zdjęcie lub film w wiadomości prywatnej bez rejestracji na naszej stronie.", "Mutasd meg nekünk Szlovákia és Csehország szépségeit. Küldj fotót vagy videót privát üzenetben a weboldalunkon való regisztráció nélkül."],
+  ["Ak sa správa neotvorí, navštív", "Pokud se zpráva neotevře, navštiv", "If messaging does not open, visit", "Jeśli wiadomość się nie otwiera, odwiedź", "Ha nem nyílik meg az üzenetküldés, keresd fel"],
+  ["náš Instagram", "náš Instagram", "our Instagram", "nasz Instagram", "Instagram-oldalunkat"],
+  ["alebo", "nebo", "or", "lub", "vagy"],
+  ["a vyber možnosť Správa.", "a vyber možnost Zpráva.", "and select Message.", "i wybierz opcję Wiadomość.", "és válaszd az Üzenet lehetőséget."],
+  ["Čo nám pošli?", "Co nám poslat?", "What should you send us?", "Co nam wysłać?", "Mit küldj nekünk?"],
+  ["Vlastné fotografie alebo videá.", "Vlastní fotografie nebo videa.", "Your own photos or videos.", "Własne zdjęcia lub filmy.", "Saját fotókat vagy videókat."],
+  ["Názov miesta a krátky opis zážitku.", "Název místa a krátký popis zážitku.", "The place name and a short description of your experience.", "Nazwę miejsca i krótki opis przeżyć.", "A hely nevét és az élmény rövid leírását."],
+  ["Meno alebo prezývku, ktorú máme uviesť pri zverejnení.", "Jméno nebo přezdívku, kterou máme uvést při zveřejnění.", "The name or nickname we should credit when publishing.", "Imię lub pseudonim, który mamy podać przy publikacji.", "A nevet vagy becenevet, amelyet a közzétételnél feltüntessünk."],
+  ["Výslovný súhlas s použitím podľa vzoru nižšie.", "Výslovný souhlas s použitím podle vzoru níže.", "Explicit consent to use the materials as set out in the template below.", "Wyraźną zgodę na wykorzystanie materiałów według poniższego wzoru.", "Kifejezett hozzájárulást az alábbi minta szerinti felhasználáshoz."],
+  ["Vzor súhlasu autora", "Vzor souhlasu autora", "Author consent template", "Wzór zgody autora", "Szerzői hozzájárulás mintája"],
+  ["Kopírovať vzor súhlasu", "Zkopírovat vzor souhlasu", "Copy the consent template", "Skopiuj wzór zgody", "Hozzájárulási minta másolása"],
+  ["Vzor skopírovaný. Doplň údaje a vlož ho do správy.", "Vzor je zkopírován. Doplň údaje a vlož ho do zprávy.", "Template copied. Fill in your details and paste it into your message.", "Wzór skopiowany. Uzupełnij dane i wklej go do wiadomości.", "A mintát kimásoltuk. Töltsd ki az adatokat, és illeszd be az üzenetedbe."],
+  ["Označený text skopíruj ručne.", "Označený text zkopíruj ručně.", "Copy the selected text manually.", "Skopiuj zaznaczony tekst ręcznie.", "Másold ki kézzel a kijelölt szöveget."],
+  ["Autorské práva ti zostávajú. Zverejňujeme iba vybrané príspevky po kontrole a s dohodnutým označením autora. Súhlas môžeš odvolať správou na našom profile pre ďalšie použitie; už zdieľané kópie tretích strán nemusíme vedieť odstrániť. Neposielaj cudzie zábery ani materiály s hudbou či osobami bez potrebných práv a súhlasov.", "Autorská práva ti zůstávají. Zveřejňujeme pouze vybrané příspěvky po kontrole a s dohodnutým označením autora. Souhlas s dalším použitím můžeš odvolat zprávou na našem profilu; kopie již sdílené třetími stranami nemusíme být schopni odstranit. Neposílej cizí záběry ani materiály s hudbou či osobami bez potřebných práv a souhlasů.", "You retain your copyright. We publish selected posts after review and use the agreed author credit. You can withdraw consent for future use by messaging our profile; we may be unable to remove copies already shared by third parties. Do not send others’ footage or materials featuring music or people without the necessary rights and consents.", "Zachowujesz prawa autorskie. Publikujemy wybrane wpisy po weryfikacji i podajemy uzgodnione oznaczenie autora. Możesz wycofać zgodę na dalsze wykorzystanie, pisząc do nas na naszym profilu; możemy nie mieć możliwości usunięcia kopii już udostępnionych przez osoby trzecie. Nie przesyłaj cudzych nagrań ani materiałów z muzyką lub wizerunkiem osób bez wymaganych praw i zgód.", "A szerzői jogok nálad maradnak. Csak az ellenőrzött, kiválasztott bejegyzéseket tesszük közzé, a szerző egyeztetett megjelölésével. A további felhasználásra adott hozzájárulást a profilunknak küldött üzenetben visszavonhatod; a harmadik felek által már megosztott másolatokat nem feltétlenül tudjuk eltávolítani. Ne küldj másoktól származó felvételeket vagy zenét, illetve személyeket szerepeltető anyagokat a szükséges jogok és hozzájárulások nélkül."],
+  ["Som autorom zaslaných fotografií/videí alebo mám potrebné práva a súhlasy na ich použitie. Súhlasím s ich bezodplatným zverejnením a primeranou úpravou (napríklad zostrih, prezentácia alebo doplnenie titulkov) projektom KamVČeskoslovensku na webe, v mobilnej aplikácii a na Facebooku, Instagrame, TikToku a YouTube vrátane propagácie projektu. Pri zverejnení uveďte moje meno alebo prezývku: [doplň]. Miesto: [doplň].", "Jsem autorem zaslaných fotografií/videí nebo mám potřebná práva a souhlasy k jejich použití. Souhlasím s jejich bezplatným zveřejněním a přiměřenou úpravou (například sestřih, prezentace nebo doplnění titulků) projektem KamVČeskoslovensku na webu, v mobilní aplikaci a na Facebooku, Instagramu, TikToku a YouTube včetně propagace projektu. Při zveřejnění uveďte mé jméno nebo přezdívku: [doplňte]. Místo: [doplňte].", "I created the submitted photos/videos or have the necessary rights and consents to use them. I give KamVČeskoslovensku permission to publish them without payment and make reasonable edits (such as trimming, a presentation or adding captions) on its website, in its mobile app and on Facebook, Instagram, TikTok and YouTube, including to promote the project. Please credit my name or nickname: [fill in]. Location: [fill in].", "Jestem autorem przesłanych zdjęć/filmów lub mam niezbędne prawa i zgody na ich wykorzystanie. Zgadzam się na ich nieodpłatną publikację i odpowiednią edycję (np. montaż, prezentację lub dodanie napisów) przez projekt KamVČeskoslovensku w serwisie, w aplikacji mobilnej oraz na Facebooku, Instagramie, TikToku i YouTube, także w celu promocji projektu. Przy publikacji proszę podać moje imię lub pseudonim: [uzupełnij]. Miejsce: [uzupełnij].", "A beküldött fotók/videók szerzője vagyok, vagy rendelkezem a felhasználásukhoz szükséges jogokkal és hozzájárulásokkal. Hozzájárulok ahhoz, hogy a KamVČeskoslovensku projekt díjazás nélkül közzétegye és megfelelően szerkessze ezeket (például megvágja, bemutatóba illessze vagy feliratozza) a weboldalán, mobilalkalmazásában, valamint a Facebookon, Instagramon, TikTokon és YouTube-on, a projekt népszerűsítését is beleértve. A közzétételnél feltüntetendő nevem vagy becenevem: [töltsd ki]. Helyszín: [töltsd ki]."],
 ];
 
 const column = Object.keys(languages).indexOf(language);
@@ -109,6 +125,20 @@ export function localizeCommunity() {
     const label = translate(value);
     if (label !== value) node.textContent = node.textContent.replace(value, () => label);
   }
+  const consent = document.getElementById('suhlas');
+  consent.value = translate(consent.defaultValue.trim());
+  consent.setAttribute('aria-label', translate('Vzor súhlasu autora'));
+  document.getElementById('copy-consent').addEventListener('click', async () => {
+    const status = document.getElementById('copy-status');
+    try {
+      await navigator.clipboard.writeText(consent.value);
+      status.textContent = translate('Vzor skopírovaný. Doplň údaje a vlož ho do správy.');
+    } catch {
+      consent.focus();
+      consent.select();
+      status.textContent = translate('Označený text skopíruj ručne.');
+    }
+  });
   const picker = document.getElementById('community-language');
   picker.setAttribute('aria-label', translate('Jazyk'));
   for (const [value, name] of Object.entries(languages)) picker.add(new Option(name, value));
@@ -118,7 +148,6 @@ export function localizeCommunity() {
     url.searchParams.set('lang', picker.value);
     location.assign(url);
   };
-  if (language === 'sk') return;
   for (const link of document.querySelectorAll('a[href^="/hladat.html"]')) {
     const url = new URL(link.href);
     url.searchParams.set('lang', language);

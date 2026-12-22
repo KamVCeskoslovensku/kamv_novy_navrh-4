@@ -382,7 +382,11 @@ if (motoList) {
     else appendGroup('',matches);
   }
   const gpsButton=document.getElementById('nearby-events'), gpsRadius=document.getElementById('search-radius');
-  function updateGpsLabel(){if(gpsButton)gpsButton.textContent='📍 Akcie v mojom okolí (do '+gpsRadius.value+' km)';}
+  function updateGpsLabel() {
+    if (!gpsButton) return;
+    const label = gpsButton.dataset.distanceLabel || '📍 Akcie v mojom okolí (do {radius} km)';
+    gpsButton.textContent = label.replace('{radius}', gpsRadius.value);
+  }
   updateGpsLabel();
   gpsRadius?.addEventListener('change',()=>{updateGpsLabel();if(gpsMode)showEventType(activeType);});
   document.getElementById('search-country')?.addEventListener('change',()=>{if(gpsMode)showEventType(activeType);});

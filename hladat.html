@@ -26,7 +26,8 @@
 <meta property="og:description" content="Nájdite podujatia, výlety s deťmi a so psom, mototrasy, cyklotrasy, hrady a turistické mapy Slovenska a Česka.">
 <meta property="og:url" content="https://www.kamvceskoslovensku.sk/hladat.html">
 <meta property="og:site_name" content="KamV ČESKOSLOVENSKU">
-<style>#moto{scroll-margin-top:90px}.moto-toggle{display:flex;align-items:center;gap:12px;cursor:pointer;padding:16px;border:1px solid #c4d9cc;border-radius:14px;background:#eef5ef;color:#183a33;font-size:clamp(17px,4vw,23px);font-weight:700;list-style:none}.moto-toggle::-webkit-details-marker{display:none}.moto-toggle>span:first-child{font-size:30px}.moto-toggle small{display:block;font-size:13px;font-weight:400;margin-top:4px}.moto-toggle::after{content:'＋';margin-left:auto}.moto-toggle:focus-visible{outline:3px solid #176047;outline-offset:3px}#moto-panel[open]>.moto-toggle::after{content:'−'}.moto-content{padding-top:12px}</style><style>.region-panel>summary{cursor:pointer;list-style:none;font-size:19px;font-weight:700;padding:10px 32px 10px 4px;position:relative}.region-panel>summary::-webkit-details-marker{display:none}.region-panel>summary small{display:block;font-size:13px;font-weight:400;margin-top:4px}.region-panel>summary::after{content:'＋';position:absolute;right:4px;top:12px}.region-panel[open]>summary::after{content:'−'}.region-panel>summary:focus-visible{outline:3px solid #176047;outline-offset:4px}.region-content{padding-top:8px}</style></head>
+<style>#moto{scroll-margin-top:90px}.moto-toggle{display:flex;align-items:center;gap:12px;cursor:pointer;padding:16px;border:1px solid #c4d9cc;border-radius:14px;background:#eef5ef;color:#183a33;font-size:clamp(17px,4vw,23px);font-weight:700;list-style:none}.moto-toggle::-webkit-details-marker{display:none}.moto-toggle>span:first-child{font-size:30px}.moto-toggle small{display:block;font-size:13px;font-weight:400;margin-top:4px}.moto-toggle::after{content:'＋';margin-left:auto}.moto-toggle:focus-visible{outline:3px solid #176047;outline-offset:3px}#moto-panel[open]>.moto-toggle::after{content:'−'}.moto-content{padding-top:12px}</style><style>.region-panel>summary{cursor:pointer;list-style:none;font-size:19px;font-weight:700;padding:10px 32px 10px 4px;position:relative}.region-panel>summary::-webkit-details-marker{display:none}.region-panel>summary small{display:block;font-size:13px;font-weight:400;margin-top:4px}.region-panel>summary::after{content:'＋';position:absolute;right:4px;top:12px}.region-panel[open]>summary::after{content:'−'}.region-panel>summary:focus-visible{outline:3px solid #176047;outline-offset:4px}.region-content{padding-top:8px}</style><link rel="stylesheet" href="/language-menu.css">
+</head>
 
 <body>
 
@@ -56,6 +57,16 @@
     <button aria-label="Obľúbené">♡</button>
     <button class="login" type="button" onclick="document.getElementById('kamv-login-dialog').showModal()">Prihlásiť</button>
   </div>
+<details class="language-menu">
+  <summary aria-label="Jazyk / Language"><span data-current-language>🇸🇰 SK</span><span aria-hidden="true">▾</span></summary>
+  <div class="language-options">
+    <a href="hladat.html?lang=sk" lang="sk" hreflang="sk" data-language="sk">🇸🇰 Slovenčina</a>
+    <a href="hladat.html?lang=cs" lang="cs" hreflang="cs" data-language="cs">🇨🇿 Čeština</a>
+    <a href="hladat.html?lang=en" lang="en" hreflang="en" data-language="en">🇬🇧 English</a>
+    <a href="hladat.html?lang=pl" lang="pl" hreflang="pl" data-language="pl">🇵🇱 Polski</a>
+    <a href="hladat.html?lang=hu" lang="hu" hreflang="hu" data-language="hu">🇭🇺 Magyar</a>
+  </div>
+</details>
 </header>
 <dialog id="kamv-login-dialog" style="max-width:min(420px,90vw);border:1px solid #aac4b5;border-radius:16px;padding:22px"><form id="kamv-login-form"><h2>Prihlásenie e-mailom</h2><p>E-mail použijeme na vytvorenie účtu a zaslanie prihlasovacieho odkazu cez Supabase. Prihlásenie nie je potrebné na prezeranie výletov.</p><p><a href="#kamv-sukromie" onclick="document.getElementById('kamv-login-dialog').close()">Informácie o súkromí a kontakt</a></p><label for="kamv-email">E-mail</label><input id="kamv-email" type="email" autocomplete="email" required style="display:block;width:100%;box-sizing:border-box;margin:8px 0"><button type="submit">Odoslať odkaz</button> <button type="button" onclick="this.closest('dialog').close()">Zavrieť</button><p id="kamv-login-status" role="status"></p></form></dialog>
 <script>document.getElementById('kamv-login-form').addEventListener('submit',async e=>{e.preventDefault();const b=e.target.querySelector('[type=submit]'),s=document.getElementById('kamv-login-status');b.disabled=true;s.textContent='Odosielam…';try{await prihlasitSa(document.getElementById('kamv-email').value.trim());s.textContent='Skontroluj svoju e-mailovú schránku.';}catch{ s.textContent='Odkaz sa nepodarilo odoslať. Skús neskôr.';}finally{b.disabled=false;}});</script>
@@ -369,15 +380,413 @@
 <script src="app.js"></script>
 <script src="eva.js"></script>
   <script>
-const lang = new URLSearchParams(location.search).get('lang') || 'sk';
-if (['cs', 'en', 'pl', 'hu'].includes(lang)) {
-  document.querySelectorAll('[data-community-link]').forEach(link => {
-    link.href = 'komunita.html?lang=' + lang;
-  });
-}
+const paramsLanguage = new URLSearchParams(location.search).get('lang');
+let lang = paramsLanguage;
+try { lang ||= localStorage.getItem('kamv_community_language'); } catch {}
+
+const languageBadges = { sk: '🇸🇰 SK', cs: '🇨🇿 CZ', en: '🇬🇧 EN', pl: '🇵🇱 PL', hu: '🇭🇺 H' };
+const activeLanguage = Object.hasOwn(languageBadges, lang) ? lang : 'sk';
+document.documentElement.lang = activeLanguage;
+try { localStorage.setItem('kamv_community_language', activeLanguage); } catch {}
+document.querySelectorAll('[data-community-link]').forEach(link => {
+  link.href = 'komunita.html?lang=' + activeLanguage;
+});
+document.querySelector('[data-current-language]').textContent = languageBadges[activeLanguage];
+document.querySelectorAll('[data-language]').forEach(link => {
+  const language = link.dataset.language;
+  const target = new URL(location.href);
+  target.searchParams.set('lang', language);
+  link.href = target.pathname + target.search + target.hash;
+  if (language === activeLanguage) link.setAttribute('aria-current', 'true');
+});
 
 const preklady = {
+pl: {
+  "Jasná a Nízke Tatry": "Jasná i Tatry Niżne",
+  "Z Hrebienka cez vodopády ku chate, späť po červenej značke. Visit Tatry uvádza 7 km a približne 2 h 5 min. Pred cestou over stav chodníkov a prípadnú obchádzku.": "Z Hrebienka przez wodospady do schroniska, powrót czerwonym szlakiem. Visit Tatry podaje 7 km i około 2 godz. 5 min. Przed wyjściem sprawdź stan szlaków i ewentualne obejście.",
+  "Trasa k plesu s odbočkou na Symbolický cintorín. Visit Tatry uvádza 12,4 km a približne 3 h 5 min. Cintorín aj niektoré varianty trasy majú sezónne uzávery.": "Trasa do stawu z odgałęzieniem do Cmentarza Symbolicznego. Visit Tatry podaje 12,4 km i około 3 godz. 5 min. Cmentarz i niektóre warianty trasy są zamykane sezonowo.",
+  "Kratšia prechádzka od Otupného k plesu. Pri snehu alebo ľade si pred odchodom over stav chodníka.": "Krótki spacer z Otupnego do jeziora. W razie śniegu lub oblodzenia przed wyjściem sprawdź stan ścieżki.",
+  "Náročná celodenná hrebeňová túra z Lúčok cez Širokú dolinu. Pred odchodom skontroluj horské podmienky a prejdi si podrobný itinerár.": "Wymagająca całodniowa wędrówka granią z Lúčok przez Dolinę Szeroką. Przed wyjściem sprawdź warunki w górach i szczegółowy przebieg trasy.",
+  "Navigovať na štart": "Nawiguj na start",
+  "Turistická mapa": "Mapa turystyczna",
+  "Podrobný opis a zdroj": "Szczegóły trasy i źródło",
+  "Pravidlá a uzávery TANAP-u": "Zasady i zamknięcia w TANAP",
+  "Zimná turistika na Liptove": "Zimowa turystyka na Liptowie",
+
+  "Povolený vstup neznamená vhodnosť pre každého psa. Vždy over uzávery, kondíciu psa a miestne pravidlá. V prírode používaj vôdzku, vezmi vodu a zbieraj exkrementy.": "Dozwolony wstęp nie oznacza, że trasa jest odpowiednia dla każdego psa. Sprawdź zamknięcia szlaków, kondycję psa i lokalne zasady. Na łonie natury trzymaj psa na smyczy, zabierz wodę i sprzątaj po nim.",
+  "V TANAP-e sa drž výlučne povolených úsekov a rešpektuj sezónne uzávery.": "W słowackim Tatrzańskim Parku Narodowym (TANAP) poruszaj się wyłącznie po dozwolonych odcinkach i przestrzegaj sezonowych zamknięć.",
+  "Oficiálna mapa pravidiel TANAP-u": "Oficjalna mapa zasad TANAP-u",
+  "Vodopád Skok ani Rakytov tu neoznačujeme za overené psie trasy.": "Wodospad Skok i Rakytov nie figurują tutaj jako sprawdzone trasy dla psów.",
+  "Obe krajiny": "Oba kraje",
+  "Slovensko": "Słowacja",
+  "Česko": "Czechy",
+  "Názov trasy alebo miesta": "Nazwa trasy lub miejsca",
+  "Napr. Hrebienok, Adršpach": "Np. Hrebienok, Adršpach",
+  "Zrušiť filtre": "Wyczyść filtry",
+  "16 trás": "16 tras",
+  "🇸🇰 Slovensko – 12 trás": "🇸🇰 Słowacja – 12 tras",
+  "🇨🇿 Česko – 4 trasy": "🇨🇿 Czechy – 4 trasy",
+  "Počet trás:": "Liczba tras:",
+  "Nenašli sa žiadne trasy. Skús iný názov alebo krajinu.": "Brak tras. Spróbuj wpisać inną nazwę lub wybrać inny kraj.",
+  "Zelená": "Zielony szlak",
+  "Zelená; dlhé stúpanie": "Zielony szlak, długie podejście",
+  "Žltá; skalnatý terén": "Żółty szlak, skalisty teren",
+  "Modrá": "Niebieski szlak",
+  "Modrá / asfalt": "Niebieski szlak, nawierzchnia asfaltowa",
+  "Modrá; náročnejšie stúpanie": "Niebieski szlak, trudniejsze podejście",
+  "Asfaltová cesta": "Droga asfaltowa",
+  "Len uvedený úsek": "Tylko podany odcinek",
+  "Modrá · 1,5 km; pes na vôdzke": "Niebieski szlak · 1,5 km, pies na smyczy",
+  "Zelená · 3,5 km; strmé schody, pes na vôdzke; zákaz vstupu na loďky": "Zielony szlak · 3,5 km, strome schody, pies na smyczy, zakaz wstępu na łódki",
+  "Žltá · 1,5 km; schody, vôdzka a vstupné za psa": "Żółty szlak · 1,5 km, schody, smycz i opłata za psa",
+  "Zelená · 3,5 km; skalné schody, vôdzka a vstupné za psa": "Zielony szlak · 3,5 km, skalne schody, smycz i opłata za psa",
+  "Prevažne spevnená cesta Kôprovou dolinou, záver lesným chodníkom. Dlhý výlet; podľa regionálneho turistického portálu je pohyb so psom na vôdzke v doline povolený. Pred cestou over povolenie konkrétneho záverečného úseku a sezónne uzávery. Dĺžku a čas si vypočítaj podľa mapy, zdroj uvádza rozdielne vzdialenosti.": "Trasa prowadzi głównie utwardzoną drogą przez Dolinę Koprową, a kończy się leśną ścieżką. To długa wycieczka. Według regionalnego portalu turystycznego w dolinie można poruszać się z psem na smyczy. Przed wyjściem sprawdź zasady na ostatnim odcinku i sezonowe zamknięcia. Długość i czas oblicz na podstawie mapy, ponieważ źródło podaje różne odległości.",
+  "V Adršpachu platí vôdzka na všetkých trasách a zákaz vstupu psov na loďky. Stav chodníkov a poplatky over pred cestou. Zdroje skontrolované 27. 11. 2026.": "W Adršpachu na wszystkich trasach psy muszą być na smyczy i nie mogą wchodzić na łódki. Przed wyjazdem sprawdź stan szlaków i opłaty. Źródła sprawdzono 27.11.2026.",
+  "♡ Uložiť výlet": "♡ Zapisz wycieczkę",
+  "♥ Uložené": "♥ Zapisano",
+  "Zatiaľ nemáš uložený žiadny výlet.": "Nie masz jeszcze zapisanych wycieczek.",
+  "Uložené výlety:": "Zapisane wycieczki:",
+  "Detail výletu": "Szczegóły wycieczki",
+  "Odstrániť": "Usuń",
+  "Mapa cieľa": "Mapa miejsca",
+  "Zdroj": "Źródło",
+  "Zdroj a opis trasy": "Źródło i opis trasy",
+  "Objav minerálne jazierka, termálne kúpele a prírodné vody v Česku a na Slovensku.": "Odkryj jeziorka mineralne, kąpieliska termalne i naturalne zbiorniki wodne w Czechach i na Słowacji.",
+  "Pred návštevou si over aktuálnu prístupnosť, kvalitu vody a miestne pravidlá. Nevstupuj do chránených prameňov so zákazom kúpania.": "Przed wizytą sprawdź dostępność, jakość wody i lokalne zasady. Przestrzegaj zakazu kąpieli w chronionych źródłach.",
+  "Druh miesta": "Rodzaj miejsca",
+  "Všetky miesta": "Wszystkie miejsca",
+  "Termálne kúpanie": "Kąpieliska termalne",
+  "Minerálne pramene": "Źródła mineralne",
+  "Jazerá a rybníky": "Jeziora i stawy",
+  "Zatopené lomy": "Zalane kamieniołomy",
+  "Len na návštevu – bez kúpania": "Tylko do zwiedzania – bez kąpieli",
+  "13 miest": "13 miejsc",
+  "🇸🇰 Slovensko – 6 miest": "🇸🇰 Słowacja – 6 miejsc",
+  "🇨🇿 Česko – 7 miest": "🇨🇿 Czechy – 7 miejsc",
+  "Počet miest:": "Liczba miejsc:",
+  "Žiadne miesta pre túto kombináciu. Zmeň filter.": "Brak miejsc dla tej kombinacji. Zmień filtr.",
+  "📍 Mapa": "📍 Mapa",
+  "Informácie a zdroj →": "Informacje i źródło →",
+  "Termálne jazierko · približne 33 °C": "Jeziorko termalne · około 33 °C",
+  "Bezplatné kúpanie podľa obce; parkovanie môže byť spoplatnené. Tip na túru: Liptovský hrad.": "Według gminy kąpiel jest bezpłatna, parking może być płatny. Pomysł na wędrówkę: zamek Liptov.",
+  "Minerálne jazierko · chladnejšia voda": "Jeziorko mineralne · chłodniejsza woda",
+  "Kúpanie na vlastnú zodpovednosť; nejde o termálny bazén. Nevstupuj do okolitého rašeliniska.": "Kąpiel na własną odpowiedzialność. To nie jest basen termalny. Nie wchodź na okoliczne torfowisko.",
+  "Prírodný minerálny kúpeľ · približne 20 °C": "Naturalne kąpielisko mineralne · około 20 °C",
+  "Voľne prístupný kúpeľ pri vstupe do Jánskej doliny.": "Ogólnodostępne kąpielisko przy wejściu do Doliny Jańskiej.",
+  "Prírodná pamiatka · zákaz kúpania": "Pomnik przyrody · zakaz kąpieli",
+  "Výlet k travertínovému jazierku; kúpanie len v určených kúpeľných bazénoch.": "Wycieczka do jeziorka trawertynowego. Kąpiel tylko w wyznaczonych basenach uzdrowiskowych.",
+  "Platené termálne kúpalisko": "Płatne kąpielisko termalne",
+  "Termálne bazény v údolí Štiavnických vrchov.": "Baseny termalne w dolinie na terenie Gór Szczawnickich.",
+  "Prírodné letné kúpanie · nie termálne": "Naturalne kąpielisko letnie · woda nietermalna",
+  "Súkromný areál, kúpanie v lete na vlastnú zodpovednosť; over podmienky.": "Teren prywatny. Latem kąpiel na własną odpowiedzialność. Sprawdź warunki.",
+  "Platené termálne bazény": "Płatne baseny termalne",
+  "Bazény napájané sírnym prameňom Žerotín; výver približne 36 °C.": "Baseny zasilane źródłem siarkowym Žerotín. Temperatura u źródła wynosi około 36 °C.",
+  "Prírodné kúpanie · nie termálny prameň": "Naturalne kąpielisko · woda nietermalna",
+  "Lokalita v českom zozname sledovaných vôd na kúpanie 2026. Over sezónu, vstupné a aktuálnu kvalitu vody.": "Miejsce figuruje w czeskim wykazie monitorowanych wód kąpielowych na 2026 r. Sprawdź terminy sezonu, opłatę za wstęp i aktualną jakość wody.",
+  "📸 Česko a Slovensko vašimi očami": "📸 Czechy i Słowacja waszymi oczami",
+  "Fotografie, videá a zážitky našej turistickej komunity.": "Zdjęcia, filmy i przeżycia naszej społeczności turystycznej.",
+  "Objaviť komunitu a pridať zážitok →": "Odkryj społeczność i dodaj swoje przeżycie →",
+  "Mototuristika Česko & Slovensko": "Turystyka motocyklowa w Czechach i na Słowacji",
+  "Otvoriť alebo skryť mototrasy": "Pokaż lub ukryj trasy motocyklowe",
+  "Objavuj najkrajšie mototrasy, serpentíny, hrady a zastávky pre motorkárov.": "Odkryj najpiękniejsze trasy motocyklowe, serpentyny, zamki i miejsca na postój.",
+  "➕ Pridať vlastnú mototrasu": "➕ Dodaj własną trasę motocyklową",
+  "🏍️ Pridať vlastnú mototrasu": "🏍️ Dodaj własną trasę motocyklową",
+  "Názov trasy": "Nazwa trasy",
+  "Krajina": "Kraj",
+  "Krátky popis trasy": "Krótki opis trasy",
+  "Odkaz na Google Maps": "Link do Map Google",
+  "✅ Odoslať mototrasu": "✅ Wyślij trasę motocyklową",
+  "🗺️ Zobraziť mototrasu →": "🗺️ Zobacz trasę motocyklową →",
+  "🗺️ Mapy podľa záujmu": "🗺️ Mapy według kategorii",
+  "Vyber kategóriu a krajinu. Odkazy otvoria vyhľadávanie v Google Maps.": "Wybierz kategorię i kraj. Linki otworzą wyszukiwanie w Mapach Google.",
+  "Mesto alebo región (nepovinné)": "Miasto lub region (opcjonalnie)",
+  "Napr. Liptov alebo Brno": "Np. Liptów lub Brno",
+  "🥾 Turistika": "🥾 Turystyka piesza",
+  "🚲 Cyklistika": "🚲 Turystyka rowerowa",
+  "🏍️ Moto": "🏍️ Trasy motocyklowe",
+  "🐾 So psom – verejné výbehy": "🐾 Z psem – publiczne wybiegi",
+  "Verejné venčoviská a výbehy. Výsledky externej mapy môžu obsahovať aj súkromné prevádzky.": "Publiczne miejsca spacerów i wybiegi dla psów. Wyniki na zewnętrznej mapie mogą też obejmować prywatne obiekty.",
+  "🐕 Overené trasy so psom →": "🐕 Sprawdzone trasy z psem →",
+  "👨‍👩‍👧 Rodina": "👨‍👩‍👧 Rodzina",
+  "⛺ Kemping": "⛺ Kempingi",
+  "🚆 Doprava": "🚆 Transport",
+  "🏰 Hrady a zámky": "🏰 Zamki i pałace",
+  "🌳 Príroda": "🌳 Przyroda",
+  "🍴 Jedlo": "🍴 Jedzenie",
+  "🛏️ Ubytovanie": "🛏️ Noclegi",
+  "♨️ Prírodné kúpanie a termálne pramene →": "♨️ Kąpieliska naturalne i źródła termalne →",
+  "♨️ Prírodné kúpanie a termálne pramene": "♨️ Kąpieliska naturalne i źródła termalne",
+  "🐕 Turistika so psom": "🐕 Wędrówki z psem",
+  "Zobraziť všetky kategórie →": "Zobacz wszystkie kategorie →",
+  "📅 Všetky podujatia": "📅 Wszystkie wydarzenia",
+  "🎵 Koncerty a festivaly": "🎵 Koncerty i festiwale",
+  "🎭 Kultúra a divadlo": "🎭 Kultura i teatr",
+  "⚽ Šport": "⚽ Sport",
+  "🏍️ Motoristické": "🏍️ Motoryzacja",
+  "👨‍👩‍👧‍👦 Rodinné a detské": "👨‍👩‍👧‍👦 Rodzinne i dla dzieci",
+  "🎡 Jarmoky a slávnosti": "🎡 Jarmarki i festyny",
+  "🍴 Gastronómia": "🍴 Gastronomia",
+  "Vyber kategóriu.": "Wybierz kategorię.",
+  "📍 Akcie v mojom okolí (do {radius} km)": "📍 Wydarzenia w pobliżu (do {radius} km)",
+  "Podujatia": "Wydarzenia",
+  "Turistika": "Turystyka piesza",
+  "Cyklistika": "Turystyka rowerowa",
+  "Najbližšie podujatia": "Nadchodzące wydarzenia",
+  "Zobraziť všetky podujatia": "Zobacz wszystkie wydarzenia",
+  "Zobraziť všetky podujatia →": "Zobacz wszystkie wydarzenia →",
+  "Hľadať": "Szukaj",
+  "Objavuj na mape": "Odkrywaj na mapie",
+  "Obľúbené destinácie": "Popularne miejsca",
+  "Zobraziť všetky destinácie": "Pokaż wszystkie miejsca",
+  "Zobraziť všetky destinácie →": "Pokaż wszystkie miejsca →",
+  "Objavuj zážitky v Česku a na Slovensku": "Odkrywaj atrakcje w Czechach i na Słowacji",
+  "Podujatia, výlety, turistické miesta a tipy na voľný čas na jednom mieste.": "Wydarzenia, wycieczki, atrakcje turystyczne i pomysły na wolny czas w jednym miejscu.",
+  "So psom": "Z psem",
+  "Rodina": "Rodzina",
+  "Doprava": "Transport",
+  "🏘️ Mestá a obce": "🏘️ Miasta i gminy",
+  "Česko a Slovensko na jednom mieste.": "Czechy i Słowacja w jednym miejscu.",
+  "Prihlásiť": "Zaloguj się",
+  "🔎 Čo hľadáte? (podujatie, miesto, aktivita...)": "🔎 Czego szukasz? (wydarzenie, miejsce, aktywność...)",
+  "📍 Kde? (mesto, región)": "📍 Gdzie? (miasto, region)",
+  "📅 Ťuknite a vyberte dátum": "📅 Dotknij, aby wybrać datę",
+  "Kemping": "Kemping",
+  "Podujatia, výlety, zaujímavé miesta a mnohé ďalšie.": "Wydarzenia, wycieczki, ciekawe miejsca i wiele więcej.",
+  "Zobraziť mapu": "Pokaż mapę",
+  "Zobraziť všetky články →": "Zobacz wszystkie artykuły →",
+  "Tipy a inšpirácia": "Porady i inspiracje",
+  "Výlety so psom": "Wycieczki z psem",
+  "Kam na výlet s deťmi?": "Gdzie na wycieczkę z dziećmi?",
+  "Najkrajšie cyklotrasy pre rodiny": "Najpiękniejsze trasy rowerowe dla rodzin",
+  "Kempingy v Česku a na Slovensku": "Kempingi w Czechach i na Słowacji",
+  "10 najkrajších jesenných výletov": "10 najpiękniejszych jesiennych wycieczek",
+  "Hrady a zámky, ktoré sa oplatí navštíviť": "Zamki i pałace, które warto odwiedzić",
+  "Jaskyne, príroda": "Jaskinie, przyroda",
+  "Turistika, výlety": "Turystyka piesza, wycieczki",
+  "Príroda, turistika": "Przyroda, turystyka piesza",
+  "Skalné mestá, výlety": "Skalne miasta, wycieczki",
+  "Voda, hory, rodina": "Woda, góry, rodzina",
+  "Turistika, cyklistika": "Turystyka piesza i rowerowa",
+  "🌍 Celé Československo": "🌍 Czechy i Słowacja",
+  "🇸🇰 Slovensko": "🇸🇰 Słowacja",
+  "🇨🇿 Česko": "🇨🇿 Czechy",
+  "Vyber krajinu": "Wybierz kraj",
+  "Vzdialenosť od mesta": "Odległość od miasta",
+  "Vyberte dátum": "Wybierz datę",
+  "Obľúbené": "Ulubione",
+  "🗺️ Objavuj na mape": "🗺️ Odkrywaj na mapie",
+  "Všetky podujatia": "Wszystkie wydarzenia",
+  "Vyber si druh podujatia, ktorý ťa zaujíma.": "Wybierz rodzaj wydarzenia, które Cię interesuje.",
+  "Koncerty a festivaly": "Koncerty i festiwale",
+  "Opýtaj sa Evy ↓": "Zapytaj Evę ↓",
+  "Eva, virtuálna sprievodkyňa": "Eva, wirtualna przewodniczka",
+  "🔊 Vypočuj si Evu": "🔊 Posłuchaj Evy",
+  "📍 Okolie do 10 km": "📍 W promieniu 10 km",
+  "📍 Okolie do 25 km": "📍 W promieniu 25 km",
+  "📍 Okolie do 50 km": "📍 W promieniu 50 km",
+  "📍 Okolie do 100 km": "📍 W promieniu 100 km",
+  "📍 Okolie do 200 km": "📍 W promieniu 200 km",
+  "📍 Akcie v mojom okolí (do 50 km)": "📍 Wydarzenia w pobliżu (do 50 km)"
+},
+hu: {
+  "Jasná a Nízke Tatry": "Jasná és az Alacsony-Tátra",
+  "Z Hrebienka cez vodopády ku chate, späť po červenej značke. Visit Tatry uvádza 7 km a približne 2 h 5 min. Pred cestou over stav chodníkov a prípadnú obchádzku.": "A Hrebienoktól a vízesések mellett a menedékházig, vissza a piros jelzésen. A Visit Tatry szerint 7 km, körülbelül 2 óra 5 perc. Indulás előtt ellenőrizd az ösvények állapotát és az esetleges terelőútvonalat.",
+  "Trasa k plesu s odbočkou na Symbolický cintorín. Visit Tatry uvádza 12,4 km a približne 3 h 5 min. Cintorín aj niektoré varianty trasy majú sezónne uzávery.": "Túra a tóhoz, kitérővel a Szimbolikus temetőhöz. A Visit Tatry szerint 12,4 km, körülbelül 3 óra 5 perc. A temető és egyes útvonalváltozatok szezonálisan zárva tartanak.",
+  "Kratšia prechádzka od Otupného k plesu. Pri snehu alebo ľade si pred odchodom over stav chodníka.": "Rövid séta Otupnétól a tóhoz. Hó vagy jég esetén indulás előtt ellenőrizd az ösvény állapotát.",
+  "Náročná celodenná hrebeňová túra z Lúčok cez Širokú dolinu. Pred odchodom skontroluj horské podmienky a prejdi si podrobný itinerár.": "Megterhelő egész napos gerinctúra Lúčkytól a Široká-völgyön át. Indulás előtt ellenőrizd a hegyi körülményeket, és nézd át a részletes útvonalat.",
+  "Navigovať na štart": "Navigáció a rajthoz",
+  "Turistická mapa": "Túratérkép",
+  "Podrobný opis a zdroj": "Útvonalleírás és forrás",
+  "Pravidlá a uzávery TANAP-u": "TANAP-szabályok és lezárások",
+  "Zimná turistika na Liptove": "Téli túrázás Liptóban",
+
+  "Povolený vstup neznamená vhodnosť pre každého psa. Vždy over uzávery, kondíciu psa a miestne pravidlá. V prírode používaj vôdzku, vezmi vodu a zbieraj exkrementy.": "A belépés engedélyezése nem jelenti azt, hogy az útvonal minden kutyának megfelelő. Mindig ellenőrizd a lezárásokat, a kutyád erőnlétét és a helyi szabályokat. A természetben tartsd pórázon a kutyát, vigyél vizet, és szedd össze az ürüléket.",
+  "V TANAP-e sa drž výlučne povolených úsekov a rešpektuj sezónne uzávery.": "A Tátrai Nemzeti Parkban (TANAP) kizárólag az engedélyezett szakaszokon haladj, és tartsd be az időszakos lezárásokat.",
+  "Oficiálna mapa pravidiel TANAP-u": "A TANAP szabályainak hivatalos térképe",
+  "Vodopád Skok ani Rakytov tu neoznačujeme za overené psie trasy.": "A Skok-vízeséshez és a Rakytovra vezető túrákat itt nem jelöljük ellenőrzött kutyás útvonalként.",
+  "Obe krajiny": "Mindkét ország",
+  "Slovensko": "Szlovákia",
+  "Česko": "Csehország",
+  "Názov trasy alebo miesta": "Útvonal vagy hely neve",
+  "Napr. Hrebienok, Adršpach": "Pl. Hrebienok, Adršpach",
+  "Zrušiť filtre": "Szűrők törlése",
+  "16 trás": "16 útvonal",
+  "🇸🇰 Slovensko – 12 trás": "🇸🇰 Szlovákia – 12 útvonal",
+  "🇨🇿 Česko – 4 trasy": "🇨🇿 Csehország – 4 útvonal",
+  "Počet trás:": "Útvonalak száma:",
+  "Nenašli sa žiadne trasy. Skús iný názov alebo krajinu.": "Nincs találat. Próbálj másik nevet vagy országot választani.",
+  "Zelená": "Zöld jelzés",
+  "Zelená; dlhé stúpanie": "Zöld jelzés, hosszú emelkedő",
+  "Žltá; skalnatý terén": "Sárga jelzés, sziklás terep",
+  "Modrá": "Kék jelzés",
+  "Modrá / asfalt": "Kék jelzés, aszfalt",
+  "Modrá; náročnejšie stúpanie": "Kék jelzés, nehezebb emelkedő",
+  "Asfaltová cesta": "Aszfaltút",
+  "Len uvedený úsek": "Csak a megjelölt szakasz",
+  "Modrá · 1,5 km; pes na vôdzke": "Kék jelzés · 1,5 km, a kutyát pórázon kell tartani",
+  "Zelená · 3,5 km; strmé schody, pes na vôdzke; zákaz vstupu na loďky": "Zöld jelzés · 3,5 km, meredek lépcsők, kötelező póráz, kutyák nem szállhatnak csónakba",
+  "Žltá · 1,5 km; schody, vôdzka a vstupné za psa": "Sárga jelzés · 1,5 km, lépcsők, kötelező póráz és belépődíj a kutyának",
+  "Zelená · 3,5 km; skalné schody, vôdzka a vstupné za psa": "Zöld jelzés · 3,5 km, sziklalépcsők, kötelező póráz és belépődíj a kutyának",
+  "Prevažne spevnená cesta Kôprovou dolinou, záver lesným chodníkom. Dlhý výlet; podľa regionálneho turistického portálu je pohyb so psom na vôdzke v doline povolený. Pred cestou over povolenie konkrétneho záverečného úseku a sezónne uzávery. Dĺžku a čas si vypočítaj podľa mapy, zdroj uvádza rozdielne vzdialenosti.": "Az útvonal nagyrészt szilárd burkolatú úton halad a Kapor-völgyben, és erdei ösvényen ér véget. Hosszú kirándulás. A regionális turisztikai portál szerint a völgyben pórázon vezetett kutyával lehet közlekedni. Indulás előtt ellenőrizd az utolsó szakasz szabályait és az időszakos lezárásokat. A távolságot és az időt a térkép alapján számítsd ki, mert a forrás eltérő távolságokat ad meg.",
+  "V Adršpachu platí vôdzka na všetkých trasách a zákaz vstupu psov na loďky. Stav chodníkov a poplatky over pred cestou. Zdroje skontrolované 27. 11. 2026.": "Adršpachban minden útvonalon kötelező a póráz, és kutyák nem szállhatnak csónakba. Indulás előtt ellenőrizd az ösvények állapotát és a díjakat. A forrásokat 2026. november 27-én ellenőriztük.",
+  "♡ Uložiť výlet": "♡ Kirándulás mentése",
+  "♥ Uložené": "♥ Mentve",
+  "Zatiaľ nemáš uložený žiadny výlet.": "Még nincs mentett kirándulásod.",
+  "Uložené výlety:": "Mentett kirándulások:",
+  "Detail výletu": "Kirándulás részletei",
+  "Odstrániť": "Eltávolítás",
+  "Mapa cieľa": "Úti cél térképe",
+  "Zdroj": "Forrás",
+  "Zdroj a opis trasy": "Forrás és útvonalleírás",
+  "Objav minerálne jazierka, termálne kúpele a prírodné vody v Česku a na Slovensku.": "Fedezd fel Csehország és Szlovákia ásványvizes tavait, termálfürdőit és természetes vizeit.",
+  "Pred návštevou si over aktuálnu prístupnosť, kvalitu vody a miestne pravidlá. Nevstupuj do chránených prameňov so zákazom kúpania.": "Látogatás előtt ellenőrizd a megközelíthetőséget, a vízminőséget és a helyi szabályokat. A fürdési tilalommal védett forrásokba ne menj be.",
+  "Druh miesta": "Helytípus",
+  "Všetky miesta": "Minden hely",
+  "Termálne kúpanie": "Termálfürdők",
+  "Minerálne pramene": "Ásványvízforrások",
+  "Jazerá a rybníky": "Tavak és halastavak",
+  "Zatopené lomy": "Elárasztott kőfejtők",
+  "Len na návštevu – bez kúpania": "Csak látogatásra – fürdés nélkül",
+  "13 miest": "13 hely",
+  "🇸🇰 Slovensko – 6 miest": "🇸🇰 Szlovákia – 6 hely",
+  "🇨🇿 Česko – 7 miest": "🇨🇿 Csehország – 7 hely",
+  "Počet miest:": "Helyek száma:",
+  "Žiadne miesta pre túto kombináciu. Zmeň filter.": "Nincs találat ezzel a szűrővel. Módosítsd a szűrőt.",
+  "📍 Mapa": "📍 Térkép",
+  "Informácie a zdroj →": "Információk és forrás →",
+  "Termálne jazierko · približne 33 °C": "Termáltó · körülbelül 33 °C",
+  "Bezplatné kúpanie podľa obce; parkovanie môže byť spoplatnené. Tip na túru: Liptovský hrad.": "A község tájékoztatása szerint a fürdés ingyenes, a parkolás fizetős lehet. Túratipp: a liptói vár.",
+  "Minerálne jazierko · chladnejšia voda": "Ásványvizes tó · hűvösebb víz",
+  "Kúpanie na vlastnú zodpovednosť; nejde o termálny bazén. Nevstupuj do okolitého rašeliniska.": "Fürdés saját felelősségre. A tó vize nem termálvíz. A környező tőzeglápra ne lépj be.",
+  "Prírodný minerálny kúpeľ · približne 20 °C": "Természetes ásványvizes fürdő · körülbelül 20 °C",
+  "Voľne prístupný kúpeľ pri vstupe do Jánskej doliny.": "Szabadon látogatható fürdő a Jáni-völgy bejáratánál.",
+  "Prírodná pamiatka · zákaz kúpania": "Természeti emlék · tilos fürdeni",
+  "Výlet k travertínovému jazierku; kúpanie len v určených kúpeľných bazénoch.": "Kirándulás a mésztufatóhoz. Fürödni kizárólag a kijelölt fürdőmedencékben lehet.",
+  "Platené termálne kúpalisko": "Fizetős termálfürdő",
+  "Termálne bazény v údolí Štiavnických vrchov.": "Termálmedencék a Selmeci-hegység egyik völgyében.",
+  "Prírodné letné kúpanie · nie termálne": "Természetes nyári fürdőhely · a víz nem termálvíz",
+  "Súkromný areál, kúpanie v lete na vlastnú zodpovednosť; over podmienky.": "Magánterület. Nyáron saját felelősségre lehet fürdeni. Ellenőrizd a feltételeket.",
+  "Platené termálne bazény": "Fizetős termálmedencék",
+  "Bazény napájané sírnym prameňom Žerotín; výver približne 36 °C.": "A medencéket a Žerotín kénes forrás táplálja. A víz a feltörésnél körülbelül 36 °C-os.",
+  "Prírodné kúpanie · nie termálny prameň": "Természetes fürdőhely · a víz nem termálforrásból származik",
+  "Lokalita v českom zozname sledovaných vôd na kúpanie 2026. Over sezónu, vstupné a aktuálnu kvalitu vody.": "A hely szerepel a 2026-ban ellenőrzött csehországi fürdővizek listáján. Ellenőrizd a szezont, a belépődíjat és a víz aktuális minőségét.",
+  "📸 Česko a Slovensko vašimi očami": "📸 Csehország és Szlovákia a ti szemetekkel",
+  "Fotografie, videá a zážitky našej turistickej komunity.": "Turistaközösségünk fotói, videói és élményei.",
+  "Objaviť komunitu a pridať zážitok →": "Fedezd fel a közösséget, és oszd meg az élményed →",
+  "Mototuristika Česko & Slovensko": "Motoros túrák Csehországban és Szlovákiában",
+  "Otvoriť alebo skryť mototrasy": "Motoros útvonalak megjelenítése vagy elrejtése",
+  "Objavuj najkrajšie mototrasy, serpentíny, hrady a zastávky pre motorkárov.": "Fedezd fel a legszebb motoros útvonalakat, szerpentineket, várakat és pihenőhelyeket.",
+  "➕ Pridať vlastnú mototrasu": "➕ Saját motoros útvonal hozzáadása",
+  "🏍️ Pridať vlastnú mototrasu": "🏍️ Saját motoros útvonal hozzáadása",
+  "Názov trasy": "Útvonal neve",
+  "Krajina": "Ország",
+  "Krátky popis trasy": "Az útvonal rövid leírása",
+  "Odkaz na Google Maps": "Google Térkép-link",
+  "✅ Odoslať mototrasu": "✅ Motoros útvonal beküldése",
+  "🗺️ Zobraziť mototrasu →": "🗺️ Motoros útvonal megtekintése →",
+  "🗺️ Mapy podľa záujmu": "🗺️ Térképek témák szerint",
+  "Vyber kategóriu a krajinu. Odkazy otvoria vyhľadávanie v Google Maps.": "Válassz kategóriát és országot. A linkek a Google Térkép keresőjét nyitják meg.",
+  "Mesto alebo región (nepovinné)": "Város vagy régió (opcionális)",
+  "Napr. Liptov alebo Brno": "Pl. Liptó vagy Brno",
+  "🥾 Turistika": "🥾 Túrázás",
+  "🚲 Cyklistika": "🚲 Kerékpározás",
+  "🏍️ Moto": "🏍️ Motorozás",
+  "🐾 So psom – verejné výbehy": "🐾 Kutyával – nyilvános kutyafuttatók",
+  "Verejné venčoviská a výbehy. Výsledky externej mapy môžu obsahovať aj súkromné prevádzky.": "Nyilvános kutyasétáltató helyek és futtatók. A külső térkép találatai között magánüzemeltetésű helyek is lehetnek.",
+  "🐕 Overené trasy so psom →": "🐕 Ellenőrzött kutyás túraútvonalak →",
+  "👨‍👩‍👧 Rodina": "👨‍👩‍👧 Család",
+  "⛺ Kemping": "⛺ Kemping",
+  "🚆 Doprava": "🚆 Közlekedés",
+  "🏰 Hrady a zámky": "🏰 Várak és kastélyok",
+  "🌳 Príroda": "🌳 Természet",
+  "🍴 Jedlo": "🍴 Étkezés",
+  "🛏️ Ubytovanie": "🛏️ Szállás",
+  "♨️ Prírodné kúpanie a termálne pramene →": "♨️ Természetes fürdőhelyek és termálforrások →",
+  "♨️ Prírodné kúpanie a termálne pramene": "♨️ Természetes fürdőhelyek és termálforrások",
+  "🐕 Turistika so psom": "🐕 Túrázás kutyával",
+  "Zobraziť všetky kategórie →": "Összes kategória megtekintése →",
+  "📅 Všetky podujatia": "📅 Összes esemény",
+  "🎵 Koncerty a festivaly": "🎵 Koncertek és fesztiválok",
+  "🎭 Kultúra a divadlo": "🎭 Kultúra és színház",
+  "⚽ Šport": "⚽ Sport",
+  "🏍️ Motoristické": "🏍️ Motorsport",
+  "👨‍👩‍👧‍👦 Rodinné a detské": "👨‍👩‍👧‍👦 Családi és gyerekprogramok",
+  "🎡 Jarmoky a slávnosti": "🎡 Vásárok és ünnepségek",
+  "🍴 Gastronómia": "🍴 Gasztronómia",
+  "Vyber kategóriu.": "Válassz kategóriát.",
+  "📍 Akcie v mojom okolí (do {radius} km)": "📍 Események a közelemben ({radius} km-en belül)",
+  "Podujatia": "Események",
+  "Turistika": "Túrázás",
+  "Cyklistika": "Kerékpározás",
+  "Najbližšie podujatia": "Közelgő események",
+  "Zobraziť všetky podujatia": "Összes esemény megtekintése",
+  "Zobraziť všetky podujatia →": "Összes esemény megtekintése →",
+  "Hľadať": "Keresés",
+  "Objavuj na mape": "Fedezd fel a térképen",
+  "Obľúbené destinácie": "Népszerű úti célok",
+  "Zobraziť všetky destinácie": "Összes úti cél megtekintése",
+  "Zobraziť všetky destinácie →": "Összes úti cél megtekintése →",
+  "Objavuj zážitky v Česku a na Slovensku": "Fedezd fel Csehország és Szlovákia élményeit",
+  "Podujatia, výlety, turistické miesta a tipy na voľný čas na jednom mieste.": "Események, kirándulások, látnivalók és szabadidős ötletek egy helyen.",
+  "So psom": "Kutyával",
+  "Rodina": "Család",
+  "Doprava": "Közlekedés",
+  "🏘️ Mestá a obce": "🏘️ Városok és községek",
+  "Česko a Slovensko na jednom mieste.": "Csehország és Szlovákia egy helyen.",
+  "Prihlásiť": "Bejelentkezés",
+  "🔎 Čo hľadáte? (podujatie, miesto, aktivita...)": "🔎 Mit keresel? (esemény, hely, program...)",
+  "📍 Kde? (mesto, región)": "📍 Hol? (város, régió)",
+  "📅 Ťuknite a vyberte dátum": "📅 Koppints a dátum kiválasztásához",
+  "Kemping": "Kemping",
+  "Podujatia, výlety, zaujímavé miesta a mnohé ďalšie.": "Események, kirándulások, érdekes helyek és sok más.",
+  "Zobraziť mapu": "Térkép megtekintése",
+  "Zobraziť všetky články →": "Összes cikk megtekintése →",
+  "Tipy a inšpirácia": "Tippek és ötletek",
+  "Výlety so psom": "Kutyás kirándulások",
+  "Kam na výlet s deťmi?": "Hová kiránduljunk gyerekekkel?",
+  "Najkrajšie cyklotrasy pre rodiny": "A legszebb családi kerékpárutak",
+  "Kempingy v Česku a na Slovensku": "Kempingek Csehországban és Szlovákiában",
+  "10 najkrajších jesenných výletov": "A 10 legszebb őszi kirándulás",
+  "Hrady a zámky, ktoré sa oplatí navštíviť": "Várak és kastélyok, amelyeket érdemes felkeresni",
+  "Jaskyne, príroda": "Barlangok, természet",
+  "Turistika, výlety": "Túrázás, kirándulások",
+  "Príroda, turistika": "Természet, túrázás",
+  "Skalné mestá, výlety": "Sziklavárosok, kirándulások",
+  "Voda, hory, rodina": "Víz, hegyek, család",
+  "Turistika, cyklistika": "Túrázás, kerékpározás",
+  "🌍 Celé Československo": "🌍 Csehország és Szlovákia",
+  "🇸🇰 Slovensko": "🇸🇰 Szlovákia",
+  "🇨🇿 Česko": "🇨🇿 Csehország",
+  "Vyber krajinu": "Válassz országot",
+  "Vzdialenosť od mesta": "Távolság a várostól",
+  "Vyberte dátum": "Válassz dátumot",
+  "Obľúbené": "Kedvencek",
+  "🗺️ Objavuj na mape": "🗺️ Fedezd fel a térképen",
+  "Všetky podujatia": "Összes esemény",
+  "Vyber si druh podujatia, ktorý ťa zaujíma.": "Válaszd ki az eseménytípust, amely érdekel.",
+  "Koncerty a festivaly": "Koncertek és fesztiválok",
+  "Opýtaj sa Evy ↓": "Kérdezd Évát ↓",
+  "Eva, virtuálna sprievodkyňa": "Éva, virtuális idegenvezető",
+  "🔊 Vypočuj si Evu": "🔊 Hallgasd meg Évát",
+  "📍 Okolie do 10 km": "📍 10 km-es körzetben",
+  "📍 Okolie do 25 km": "📍 25 km-es körzetben",
+  "📍 Okolie do 50 km": "📍 50 km-es körzetben",
+  "📍 Okolie do 100 km": "📍 100 km-es körzetben",
+  "📍 Okolie do 200 km": "📍 200 km-es körzetben",
+  "📍 Akcie v mojom okolí (do 50 km)": "📍 Események a közelemben (50 km-en belül)"
+},
 cs: {
+  "Jasná a Nízke Tatry": "Jasná a Nízké Tatry",
+  "Z Hrebienka cez vodopády ku chate, späť po červenej značke. Visit Tatry uvádza 7 km a približne 2 h 5 min. Pred cestou over stav chodníkov a prípadnú obchádzku.": "Z Hrebienku přes vodopády k chatě, zpět po červené značce. Visit Tatry uvádí 7 km a přibližně 2 h 5 min. Před cestou ověř stav stezek a případnou obchůzku.",
+  "Trasa k plesu s odbočkou na Symbolický cintorín. Visit Tatry uvádza 12,4 km a približne 3 h 5 min. Cintorín aj niektoré varianty trasy majú sezónne uzávery.": "Trasa k plesu s odbočkou na Symbolický hřbitov. Visit Tatry uvádí 12,4 km a přibližně 3 h 5 min. Hřbitov i některé varianty trasy mají sezónní uzávěry.",
+  "Kratšia prechádzka od Otupného k plesu. Pri snehu alebo ľade si pred odchodom over stav chodníka.": "Kratší procházka od Otupného k plesu. Při sněhu nebo ledu před odchodem ověř stav stezky.",
+  "Náročná celodenná hrebeňová túra z Lúčok cez Širokú dolinu. Pred odchodom skontroluj horské podmienky a prejdi si podrobný itinerár.": "Náročná celodenní hřebenová túra z Lúčok přes Širokou dolinu. Před odchodem zkontroluj horské podmínky a podrobný itinerář.",
+  "Navigovať na štart": "Navigovat na start",
+  "Turistická mapa": "Turistická mapa",
+  "Podrobný opis a zdroj": "Podrobný popis a zdroj",
+  "Pravidlá a uzávery TANAP-u": "Pravidla a uzávěry TANAPu",
+  "Zimná turistika na Liptove": "Zimní turistika na Liptově",
+
   'Podujatia': 'Události',
   'Turistika': 'Turistika',
   'Cyklistika': 'Cyklistika',
@@ -424,6 +833,17 @@ cs: {
   'Česko a Slovensko na jednom mieste.': 'Česko a Slovensko na jednom místě.',
 },
   en: {
+  "Jasná a Nízke Tatry": "Jasná and the Low Tatras",
+  "Z Hrebienka cez vodopády ku chate, späť po červenej značke. Visit Tatry uvádza 7 km a približne 2 h 5 min. Pred cestou over stav chodníkov a prípadnú obchádzku.": "From Hrebienok, walk past the waterfalls to the hut and return on the red trail. Visit Tatry lists 7 km and about 2 hr 5 min. Check trail conditions and any diversions before setting out.",
+  "Trasa k plesu s odbočkou na Symbolický cintorín. Visit Tatry uvádza 12,4 km a približne 3 h 5 min. Cintorín aj niektoré varianty trasy majú sezónne uzávery.": "A route to the lake with a detour to the Symbolic Cemetery. Visit Tatry lists 12.4 km and about 3 hr 5 min. The cemetery and some route variants close seasonally.",
+  "Kratšia prechádzka od Otupného k plesu. Pri snehu alebo ľade si pred odchodom over stav chodníka.": "A short walk from Otupné to the lake. Check trail conditions before leaving if there is snow or ice.",
+  "Náročná celodenná hrebeňová túra z Lúčok cez Širokú dolinu. Pred odchodom skontroluj horské podmienky a prejdi si podrobný itinerár.": "A demanding full-day ridge hike from Lúčky via Široká dolina. Check mountain conditions and review the detailed route before setting out.",
+  "Navigovať na štart": "Navigate to the start",
+  "Turistická mapa": "Hiking map",
+  "Podrobný opis a zdroj": "Route details and source",
+  "Pravidlá a uzávery TANAP-u": "TANAP rules and closures",
+  "Zimná turistika na Liptove": "Winter hiking in Liptov",
+
     'Podujatia': 'Events',
     'Turistika': 'Hiking',
     'Cyklistika': 'Cycling',
@@ -474,26 +894,40 @@ cs: {
   }
 };
 
-if (preklady[lang]) {
-  document.querySelectorAll('h1,h2,h3,a,button,small').forEach(el => {
+function translatePageText(text) {
+  return preklady[activeLanguage]?.[text] ?? text;
+}
+
+if (preklady[activeLanguage]) {
+  document.querySelectorAll('h1,h2,h3,a,button,small,#turistika-so-psom summary,#prirodne-kupanie summary,#prirodne-kupanie strong,[data-localize]').forEach(el => {
     const text = el.textContent.replace(/\s+/g, ' ').trim();
-    if (preklady[lang][text]) {
-      el.textContent = preklady[lang][text];
+    if (preklady[activeLanguage][text]) {
+      el.textContent = preklady[activeLanguage][text];
     }
   });
 }
     document.querySelectorAll('input[placeholder]').forEach(el => {
   const text = el.placeholder.replace(/\s+/g, ' ').trim();
-  if (preklady[lang] && preklady[lang][text]) {
-    el.placeholder = preklady[lang][text];
+  if (preklady[activeLanguage] && preklady[activeLanguage][text]) {
+    el.placeholder = preklady[activeLanguage][text];
   }
 });
-    if (preklady[lang]) {
+    if (preklady[activeLanguage]) {
   document.querySelectorAll('p, label, a, option').forEach(el => {
     const text = el.textContent.replace(/\s+/g, ' ').trim();
-    if (preklady[lang][text]) {
-      el.textContent = preklady[lang][text];
+    if (preklady[activeLanguage][text]) {
+      el.textContent = preklady[activeLanguage][text];
     }
+  });
+}
+const nearbyLabel = preklady[activeLanguage]?.['📍 Akcie v mojom okolí (do {radius} km)'];
+if (nearbyLabel) document.getElementById('nearby-events').dataset.distanceLabel = nearbyLabel;
+
+if (preklady[activeLanguage]) {
+  document.querySelectorAll('[aria-label]').forEach(element => {
+    const label = element.getAttribute('aria-label');
+    const translated = preklady[activeLanguage][label];
+    if (translated) element.setAttribute('aria-label', translated);
   });
 }
 </script>
