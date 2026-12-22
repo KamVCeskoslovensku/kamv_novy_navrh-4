@@ -105,15 +105,6 @@ const regionalne = [["Ružomberské Vianoce – trhy na Mostovej","2026-12-11","
 for(const p of regionalne){if(!podujatia.some(x=>String(x.nazov).toLowerCase()===p.nazov.toLowerCase()&&String(x.datum).slice(0,10)===p.datum&&x.mesto===p.mesto))podujatia.push(p);}
 const ostravaEvents = [["SORFEST 2027 Open Air","2027-06-05","2027-06-05",49.83,18.3],["Rock in Ostrava 2027","2027-06-12","2027-06-12",49.82,18.28],["Beats for Love 2027","2027-07-02","2027-07-05",49.82,18.28],["Colours of Ostrava 2027","2027-07-21","2027-07-24",49.82,18.28]].map(([nazov,datum,koniec,lat,lon])=>({nazov,datum,koniec,lat,lon,mesto:'Ostrava',kategoria:'Hudobný festival',zdroj:'Visit Ostrava',url:"https://www.visitostrava.eu/cz/akce/festivaly/?datum_do=2050-12-31&datum_od=2026-12-02",obrazok:'',popis:'Termín a miesto podľa kalendára Visit Ostrava.'}));
 for(const p of ostravaEvents){if(!podujatia.some(x=>x.nazov===p.nazov&&String(x.datum).slice(0,10)===p.datum))podujatia.push(p);}
-const jasnaEvents = [
-  ['Happy Beats', '2026-12-29', '2026-12-29', 'Koncert', 'happy-beats-29122026'],
-  ['Silvester s Kali & Peter Pann', '2026-12-31', '2026-12-31', 'Koncert', 'silvester-s-kali-peter-pann'],
-  ['Gopass Festival Jasná 2027', '2027-01-08', '2027-01-09', 'Hudobný festival', 'gopass-festival-jasna-2027'],
-  ['FIS Ski World Cup Jasná 2027', '2027-01-23', '2027-01-24', 'Šport', 'fis-ski-world-cup-jasna-2027']
-].map(([nazov, datum, koniec, kategoria, slug]) => ({
-  nazov, datum, koniec, kategoria, mesto: 'Jasná, Demänovská Dolina',
-  lat: 48.97, lon: 19.58, zdroj: 'Jasná', url: 'https://www.jasna.sk/aktivity/podujatia/' + slug
-}));
 for (const event of jasnaEvents) {
   const title = normalizeEvent(event.nazov);
   if (!podujatia.some(item => normalizeEvent(item.nazov) === title && String(item.datum).slice(0, 10) === event.datum)) {
