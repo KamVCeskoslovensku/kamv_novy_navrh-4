@@ -111,6 +111,20 @@ const evaWebSearch = document.getElementById("hlavny-vyhladavac");
     b.textContent = label;
     b.onclick = fn;
     log.append(b);
+    log.scrollTop = log.scrollHeight;
+  }
+  function offerSearch(raw) {
+    action(evaText("Vyhľadať na webe"), () => {
+      if (evaWebSearch) {
+        document.getElementById("search-what").value = raw;
+        evaWebSearch.querySelector(".search-buttons button").click();
+        return;
+      }
+      location.href =
+        "../hladat.html?" +
+        new URLSearchParams({ country, what: raw, fromapp: "search", lang: document.documentElement.lang }) +
+        "#hlavny-vyhladavac";
+    });
   }
   function answer(raw) {
     line(evaText("Ty"), raw);
@@ -173,23 +187,14 @@ const evaWebSearch = document.getElementById("hlavny-vyhladavac");
     ) {
       intent = "search";
       line("Eva", evaText("Skúsime vyhľadávanie na našom webe podľa tvojej otázky."));
-      action(evaText("Vyhľadať na webe"), () => {
-        if (evaWebSearch) {
-          document.getElementById("search-what").value = raw;
-          evaWebSearch.querySelector(".search-buttons button").click();
-          return;
-        }
-        location.href =
-          "../hladat.html?" +
-          new URLSearchParams({ country, what: raw, fromapp: "search" }) +
-          "#hlavny-vyhladavac";
-      });
+      offerSearch(raw);
       return;
     }
     line(
       "Eva",
       evaText("Zatiaľ viem pomôcť s podujatiami v okolí, vyhľadávaním výletov a uloženými kategóriami. Čo z toho potrebuješ?"),
     );
+    offerSearch(raw);
   }
   panel.querySelector("form").onsubmit = (e) => {
     e.preventDefault();
