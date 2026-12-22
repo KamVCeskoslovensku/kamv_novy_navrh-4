@@ -325,11 +325,29 @@ if (motoList) {
       [/^(vyhliad\w*|rozhled\w*|rozhlad\w*|viewpoints?|punkty widokowe|punkt widokowy|kilato\w*)$/, 'Turistika'],
     ];
     const kind = tripKeywords.find(([pattern]) => pattern.test(what.trim()))?.[1];
-    if (kind && type === 'all' && !gpsMode) {
-      const broad = kind === 'all';
-      const places=touristPoints.filter(p=>(broad?['Turistika','Príroda','Hrady','Kúpanie','Kultúra','Rodina'].includes(p[0]):p[0]===kind)&& (country==='all'||(country==='sk'&&localSlovakNames.has(p[1])||country==='cz'&&czechNames.has(p[1])))).map(p=>{
-        const rad=Math.PI/180;let km=null;if(center){const a=Math.sin((p[2]-center.latitude)*rad/2)**2+Math.cos(center.latitude*rad)*Math.cos(p[2]*rad)*Math.sin((p[3]-center.longitude)*rad/2)**2;km=12742*Math.asin(Math.sqrt(Math.min(1,a)));}return {p,km};
-      }).filter(x=>!where||center||normalizeEvent(x.p[1]).includes(normalizeEvent(where))).sort((a,b)=>(a.km??0)-(b.km??0));
+    const namedPlaces = what && !kind
+      ? touristPoints.filter(([, name]) => normalizeEvent(name) === what.trim())
+      : [];
+    if ((kind || namedPlaces.length) && type === 'all' && !gpsMode) {
+      const candidates = kind
+        ? touristPoints.filter(([category]) => kind === 'all'
+          ? ['Turistika', 'Príroda', 'Hrady', 'Kúpanie', 'Kultúra', 'Rodina'].includes(category)
+          : category === kind)
+        : namedPlaces;
+      const countryNames = country === 'sk' ? localSlovakNames : czechNames;
+      const places = candidates
+        .filter(([, name]) => country === 'all' || countryNames.has(name))
+        .map(p => {
+          if (!center) return {p, km: null};
+          const rad = Math.PI / 180;
+          const [, , latitude, longitude] = p;
+          const arc = Math.sin((latitude - center.latitude) * rad / 2) ** 2
+            + Math.cos(center.latitude * rad) * Math.cos(latitude * rad)
+            * Math.sin((longitude - center.longitude) * rad / 2) ** 2;
+          return {p, km: 12742 * Math.asin(Math.sqrt(Math.min(1, arc)))};
+        })
+        .filter(({p}) => !where || center || normalizeEvent(p[1]).includes(normalizeEvent(where)))
+        .sort((a, b) => (a.km ?? 0) - (b.km ?? 0));
       status.textContent = [
         eventText('Výletné ciele: {count}', {count: places.length}),
         center && eventText('vzdialenosť vzdušnou čiarou od {place}', {place: center.name}),
@@ -453,8 +471,11 @@ if (motoList) {
   document.querySelector('#podujatia .section-title a')?.addEventListener('click',()=>showEventType('all'));
   function revealMoto(){if(location.hash==='#motoristicke')showEventType('moto');}
   window.addEventListener('hashchange',revealMoto);
+  const searchParams = new URLSearchParams(location.search);
+  const initialQuery = searchParams.get('what')?.trim();
+  if (initialQuery) document.getElementById('search-what').value = initialQuery;
   if (location.hash === '#motoristicke') revealMoto();
-  else void showEventType('all');
+  else void showEventType('all', Boolean(initialQuery));
   // Kliknutie na kategóriu presunie návštevníka
   // na príslušnú časť stránky.
   categories.forEach(card => {
