@@ -325,8 +325,16 @@ if (motoList) {
       [/^(vyhliad\w*|rozhled\w*|rozhlad\w*|viewpoints?|punkty widokowe|punkt widokowy|kilato\w*)$/, 'Turistika'],
     ];
     const kind = tripKeywords.find(([pattern]) => pattern.test(what.trim()))?.[1];
-    const namedPlaces = what && !kind
-      ? touristPoints.filter(([, name]) => normalizeEvent(name) === what.trim())
+    const placeQuery = what.trim().replace(/[.!?]+$/, '').trim();
+    const placeName = placeQuery.replace(
+      /^(?:ako sa dostanem (?:na|do|k)|jak se dostanu (?:na|do|k)|chcem ist (?:na|do|k)|chci jit (?:na|do|k)|how (?:do i|to) get to|jak dotrzec do|jak dojsc do|hogyan jutok el ide:|na|do|k|to)\s+/,
+      '',
+    );
+    const namedPlaces = placeQuery && !kind
+      ? touristPoints.filter(([, name]) => {
+        const normalizedName = normalizeEvent(name);
+        return normalizedName === placeQuery || normalizedName === placeName;
+      })
       : [];
     if ((kind || namedPlaces.length) && type === 'all' && !gpsMode) {
       const candidates = kind
