@@ -148,114 +148,6 @@ if (motoList) {
 
   const typeButtons = [...document.querySelectorAll('[data-event-type]')];
   const patterns = {music:/koncert|hudb|music|festival|opera/,culture:/kultur|divadl|theat|vystav|exhib|kino|film|muze/,sport:/sport|futbal|fotbal|hokej|beh|be h|cyklo|maraton/,moto:/motoriz|motocyk|motokros|motocross|motork|moto|rally|enduro|automobil/,family:/rodin|deti|detsk|family|children|pohad|rozprav/,fair:/\b(?:jarmok\w*|jarmark\w*|trh\w*|slavnost\w*|hody|hodov\w*|fair|market\w*|pout\w*|mikulas\w*)\b/,food:/gastro|jedlo|food|vino|pivo|degust|kulin/};
-  const touristPoints=[
-    ['Turistika','Štrbské Pleso',49.119,20.063],['Turistika','Pustevny',49.49,18.264],
-    ['Príroda','Slovenský raj – Podlesok',48.967,20.386],['Príroda','Macocha',49.373,16.729],
-    ['Hrady','Spišský hrad',49.0008,20.7684],['Hrady','Karlštejn',49.939,14.188],
-    ['Rodina','Zoo Bojnice',48.781,18.574],['Rodina','Zoo Praha',50.117,14.412],
-    ['Moto','Čertovica',48.904,19.738],['Moto','Červenohorské sedlo',50.125,17.153],
-    ['Cyklistika','Dunajská hrádza – Gabčíkovo',47.891,17.578],['Cyklistika','Lednice',48.799,16.805],
-    ['Kemping','Autocamping Tatranská Štrba',49.086,20.069],['Kemping','Autokemp Merkur Pasohlávky',48.903,16.563],
-    ["Hrady","Oravský hrad",49.261,19.359,"Historický hrad nad riekou Orava."],
-    ["Hrady","Bojnický zámok",48.78,18.577,"Romantický zámok s historickými interiérmi."],
-    ["Hrady","Trenčiansky hrad",48.894,18.044,"Dominanta mesta Trenčín."],
-    ["Hrady","Hrad Devín",48.174,16.978,"Zrúcanina nad sútokom Dunaja a Moravy."],
-    ["Hrady","Hluboká nad Vltavou",49.052,14.441,"Novogotický zámok."],
-    ["Hrady","Lednický zámok",48.801,16.805,"Zámok a rozsiahly park."],
-    ["Hrady","Hrad Bouzov",49.705,16.889,"Historický hrad na Morave."],
-    ["Príroda","Šútovský vodopád",49.18,19.076,"Vodopád v Malej Fatre; cieľ pešej túry."],
-    ["Príroda","Súľovské skaly",49.17,18.59,"Skalné útvary a turistické chodníky."],
-    ["Príroda","Demänovská jaskyňa slobody",48.998,19.585,"Krasová jaskyňa v Nízkych Tatrách."],
-    ["Príroda","Adršpašské skaly",50.616,16.12,"Rozsiahle pieskovcové skalné mesto."],
-    ["Príroda","Prachovské skály",50.468,15.288,"Skalné mesto v Českom raji."],
-    ["Turistika","Hrebienok",49.159,20.224,"Východisko tatranských turistických trás."],
-    ["Turistika","Donovaly",48.878,19.226,"Horské stredisko a východisko výletov."],
-    ["Turistika","Jánošíkove diery",49.257,19.065,"Rokliny s lávkami a rebríkmi; overte priechodnosť."],
-    ["Turistika","Sněžka",50.736,15.739,"Najvyšší vrch Česka; horská turistika."],
-    ["Turistika","Praděd",50.083,17.231,"Najvyšší vrch Hrubého Jeseníka."],
-    ["Rodina","Vlkolínec",49.039,19.278,"Historická dedina zapísaná v UNESCO."],
-    ["Rodina","Zoo Košice",48.786,21.204,"Zoologická záhrada v Kavečanoch."],
-    ["Rodina","Zoo Zlín",49.272,17.714,"Zoologická záhrada v Lešnej."],
-    ["Rodina","Zoo Ostrava",49.844,18.318,"Zoologická záhrada a botanický areál."],
-    ["Rodina","Valašské múzeum v prírode",49.459,18.151,"Tradičná architektúra v Rožnove pod Radhoštěm."],
-    ["Príroda","Panská skála",50.77,14.485,"Čadičové skalné útvary."],
-    ["Hrady","Hrad Loket",50.186,12.754,"Hrad nad riekou Ohře."],
-    ["Hrady","Hrad Strečno",49.175,18.862],
-    ["Hrady","Hrad Beckov",48.79,17.899],
-    ["Hrady","Hrad Čachtice",48.724,17.761],
-    ["Hrady","Hrad Lietava",49.16,18.685],
-    ["Hrady","Hrad Krásna Hôrka",48.658,20.601],
-    ["Hrady","Hrad Ľubovňa",49.315,20.7],
-    ["Hrady","Hrad Zvolen",48.574,19.127],
-    ["Hrady","Hrad Kremnica",48.706,18.918],
-    ["Hrady","Hrad Pernštejn",49.451,16.319],
-    ["Hrady","Hrad Křivoklát",50.037,13.872],
-    ["Hrady","Hrad Trosky",50.516,15.23],
-    ["Hrady","Hrad Kost",50.49,15.135],
-    ["Hrady","Zámok Český Krumlov",48.812,14.315],
-    ["Hrady","Zámok Valtice",48.74,16.756],
-    ["Hrady","Zámok Telč",49.185,15.452],
-    ["Hrady","Zámok Konopiště",49.779,14.657],
-    ["Príroda","Dobšinská ľadová jaskyňa",48.867,20.303],
-    ["Príroda","Ochtinská aragonitová jaskyňa",48.664,20.309],
-    ["Príroda","Jaskyňa Domica",48.478,20.469],
-    ["Príroda","Zádielska tiesňava",48.62,20.83],
-    ["Príroda","Harmanecká jaskyňa",48.82,19.04],
-    ["Príroda","Vrbické pleso",48.971,19.578],
-    ["Príroda","Popradské pleso",49.154,20.079],
-    ["Príroda","Morské oko",48.916,22.2],
-    ["Príroda","Herliansky gejzír",48.801,21.477],
-    ["Príroda","Bozkovské dolomitové jeskyně",50.65,15.337],
-    ["Príroda","Punkevní jeskyně",49.371,16.726],
-    ["Príroda","Javoříčské jeskyně",49.67,16.91],
-    ["Príroda","Rešovské vodopády",49.88,17.21],
-    ["Príroda","Boubínský prales",48.97,13.81],
-    ["Príroda","Pravčická brána",50.884,14.282],
-    ["Príroda","Černé jezero",49.18,13.184],
-    ["Turistika","Veľký Rozsutec",49.232,19.099],
-    ["Turistika","Veľký Kriváň",49.188,19.031],
-    ["Turistika","Kráľova hoľa",48.883,20.14],
-    ["Turistika","Chopok",48.943,19.59],
-    ["Turistika","Ďumbier",48.936,19.64],
-    ["Turistika","Sitno",48.403,18.876],
-    ["Turistika","Zobor",48.354,18.111],
-    ["Turistika","Lysá hora",49.546,18.447],
-    ["Turistika","Radhošť",49.491,18.223],
-    ["Turistika","Ještěd",50.732,14.985],
-    ["Turistika","Klínovec",50.396,12.968],
-    ["Turistika","Velký Javorník",49.528,18.16],
-    ["Turistika","Říp",50.386,14.29],
-    ["Turistika","Milešovka",50.555,13.932],
-    ["Rodina","Čičmany",48.955,18.517],
-    ["Rodina","Múzeum slovenskej dediny Martin",49.04,18.93],
-    ["Rodina","Skanzen Pribylina",49.113,19.81],
-    ["Rodina","Skanzen Zuberec",49.26,19.67],
-    ["Rodina","Zoo Bratislava",48.158,17.073],
-    ["Rodina","Zoo Spišská Nová Ves",48.94,20.58],
-    ["Rodina","Zoo Plzeň",49.76,13.36],
-    ["Rodina","Zoo Jihlava",49.395,15.599],
-    ["Rodina","Safari Park Dvůr Králové",50.434,15.798],
-    ["Rodina","Zoo Olomouc",49.633,17.342],
-    ["Rodina","Technické múzeum Brno",49.226,16.58],
-    ["Rodina","Múzeum Tatra Kopřivnice",49.599,18.145],
-    ["Moto","Horský priechod Šturec",48.85,19.04],
-    ["Moto","Horský priechod Soroška",48.6,20.68],
-    ["Moto","Bumbálka",49.4,18.41],
-    ["Moto","Ramzová",50.19,17.06],
-    ["Cyklistika","Vodné dielo Žilina",49.21,18.79],
-    ["Cyklistika","Liptovská Mara",49.1,19.49],
-    ["Cyklistika","Třeboň",49.004,14.77],
-    ["Cyklistika","Lipno nad Vltavou",48.64,14.23]
-  ,["Hrady","Levický hrad",48.222,18.606,"Historický hrad v Leviciach."],
-["Turistika","Vápnik – Šiklóš",48.195,18.637,"Vyhliadkový cieľ pri Leviciach."],
-["Kúpanie","Margita-Ilona",48.18,18.66,"Sezónne kúpalisko; overte otváracie hodiny."],
-["Kúpanie","Santovka",48.15,18.77,"Termálne kúpalisko; overte prevádzku."],
-["Hrady","Hrad Gýmeš",48.411,18.222],
-["Príroda","Počúvadlianske jazero",48.403,18.856],
-["Kultúra","Skalné obydlia Brhlovce",48.218,18.745],
-["Hrady","Hrad Hrušov",48.467,18.407],
-["Príroda","Arborétum Mlyňany",48.32,18.37],
-["Hrady","Nitriansky hrad",48.318,18.087]];
   const localSlovakNames=new Set(["Levický hrad","Vápnik – Šiklóš","Margita-Ilona","Santovka","Hrad Gýmeš","Počúvadlianske jazero","Skalné obydlia Brhlovce","Hrad Hrušov","Arborétum Mlyňany","Nitriansky hrad","Sitno","Zobor","Štrbské Pleso","Hrebienok","Oravský hrad","Spišský hrad","Bojnický zámok","Trenčiansky hrad","Hrad Devín","Slovenský raj – Podlesok","Donovaly","Jánošíkove diery","Šútovský vodopád","Súľovské skaly","Demänovská jaskyňa slobody","Veľký Rozsutec","Veľký Kriváň","Kráľova hoľa","Chopok","Ďumbier","Liptovská Mara","Vodné dielo Žilina","Dunajská hrádza – Gabčíkovo"]);
   const czechNames=new Set(['Pustevny','Macocha','Karlštejn','Zoo Praha','Lednice','Hluboká nad Vltavou','Lednický zámok','Hrad Bouzov','Adršpašské skaly','Prachovské skály','Sněžka','Praděd','Lysá hora','Radhošť','Ještěd','Klínovec','Velký Javorník','Říp','Milešovka','Třeboň','Lipno nad Vltavou']);
   let eventRequest=0, gpsCenter=null, gpsMode=false, gpsPending=false, activeType="all";
@@ -325,17 +217,7 @@ if (motoList) {
       [/^(vyhliad\w*|rozhled\w*|rozhlad\w*|viewpoints?|punkty widokowe|punkt widokowy|kilato\w*)$/, 'Turistika'],
     ];
     const kind = tripKeywords.find(([pattern]) => pattern.test(what.trim()))?.[1];
-    const placeQuery = what.trim().replace(/[.!?]+$/, '').trim();
-    const placeName = placeQuery.replace(
-      /^(?:ako sa dostanem (?:na|do|k)|jak se dostanu (?:na|do|k)|chcem ist (?:na|do|k)|chci jit (?:na|do|k)|how (?:do i|to) get to|jak dotrzec do|jak dojsc do|hogyan jutok el ide:|na|do|k|to)\s+/,
-      '',
-    );
-    const namedPlaces = placeQuery && !kind
-      ? touristPoints.filter(([, name]) => {
-        const normalizedName = normalizeEvent(name);
-        return normalizedName === placeQuery || normalizedName === placeName;
-      })
-      : [];
+    const namedPlaces = kind ? [] : findTripDestinations(what);
     if ((kind || namedPlaces.length) && type === 'all' && !gpsMode) {
       const candidates = kind
         ? touristPoints.filter(([category]) => kind === 'all'
