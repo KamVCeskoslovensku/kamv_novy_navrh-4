@@ -32,14 +32,20 @@ a{position:absolute;display:block;z-index:2}
 <meta property="og:description" content="Tipy na výlety, podujatia, turistiku, cyklotrasy, mototrasy, hrady a kempy na Slovensku a v Česku.">
 <meta property="og:url" content="https://www.kamvceskoslovensku.sk/">
 <meta property="og:site_name" content="KamV ČESKOSLOVENSKU">
+<link rel="stylesheet" href="language-menu.css">
 </head>
 <body>
 <main>
-  <div style="position:absolute;top:2%;right:3%;z-index:10;background:white;border-radius:20px;padding:8px;font:14px Arial;">
-  <a href="hladat.html?lang=sk" style="position:static;display:inline;color:#123;text-decoration:none;">🇸🇰 SK</a> |
-  <a href="hladat.html?lang=cs" style="position:static;display:inline;color:#123;text-decoration:none;">🇨🇿 CZ</a> |
-  <a href="hladat.html?lang=en" style="position:static;display:inline;color:#123;text-decoration:none;">🇬🇧 EN</a>
-</div>
+<details class="language-menu language-menu--home">
+  <summary aria-label="Jazyk / Language"><span data-current-language>🇸🇰 SK</span><span aria-hidden="true">▾</span></summary>
+  <div class="language-options">
+    <a href="hladat.html?lang=sk" lang="sk" hreflang="sk" data-language="sk">🇸🇰 Slovenčina</a>
+    <a href="hladat.html?lang=cs" lang="cs" hreflang="cs" data-language="cs">🇨🇿 Čeština</a>
+    <a href="hladat.html?lang=en" lang="en" hreflang="en" data-language="en">🇬🇧 English</a>
+    <a href="hladat.html?lang=pl" lang="pl" hreflang="pl" data-language="pl">🇵🇱 Polski</a>
+    <a href="hladat.html?lang=hu" lang="hu" hreflang="hu" data-language="hu">🇭🇺 Magyar</a>
+  </div>
+</details>
 <img src="KamV_CESKOSLOVENSKU_uvod_jeden_funkcny_QR.png" alt="KamV ČESKOSLOVENSKU">
 
 <a class="cesko" href="hladat.html?country=cz" aria-label="Objaviť Česko"></a>
