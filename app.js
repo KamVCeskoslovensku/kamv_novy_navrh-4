@@ -369,6 +369,7 @@ if (motoList) {
         minimumFractionDigits: 1,
         maximumFractionDigits: 1,
       });
+      let firstTitle;
       for (const [label, items] of groups) {
         const heading = document.createElement('h3');
         heading.textContent = label + ' (' + items.length + ')';
@@ -379,6 +380,7 @@ if (motoList) {
           card.className = 'event-card';
           const title = document.createElement('h3');
           title.textContent = name;
+          firstTitle ??= title;
           const info = document.createElement('p');
           info.textContent = [
             eventText(category),
@@ -396,7 +398,7 @@ if (motoList) {
           void addTouristPhoto(card, name);
         }
       }
-      return;
+      return namedPlaces.length && places.length === 1 ? firstTitle : status;
     }
     let matches=podujatia.filter(p=>p.datum&&Number.isFinite(Date.parse(p.datum))&&(country==='all'||(country==='sk'?['Pútač.sk','Regionálny kalendár','Jasná'].includes(p.zdroj):['GoToBrno','GoToBrno.cz','Visit Ostrava'].includes(p.zdroj)))&&(type==='all'||(patterns[type]?.test(normalizeEvent(p.kategoria+' '+p.nazov)) && (type!=='fair'||!(/\b(?:kino|film\w*|divadl\w*|prednask\w*|sport\w*)\b/.test(normalizeEvent(p.kategoria)) && !patterns.fair.test(normalizeEvent(p.nazov))))))&&(!what||normalizeEvent([p.nazov,p.kategoria,p.popis].join(' ')).includes(what))&&(!when||(String(p.datum).slice(0,10)<=when&&String(p.koniec||p.datum).slice(0,10)>=when))).map(p=>{
       let km=null;
@@ -455,6 +457,22 @@ if (motoList) {
     if(gpsMode){appendGroup(eventText('Do {radius} km', {radius}),matches);}
     else if(center){appendGroup(eventText('Do {radius} km', {radius}),matches.filter(p=>p.km!==null&&p.km<=radius));appendGroup(eventText('{radius}+ km – vzdialenejšie podujatia', {radius}),matches.filter(p=>p.km!==null&&p.km>radius));const unknown=matches.filter(p=>p.km===null&&normalizeEvent(p.mesto).includes(normalizeEvent(where)));if(unknown.length)appendGroup(eventText('V meste – vzdialenosť neznáma'),unknown);}
     else appendGroup('',matches);
+    return status;
+  }
+
+  async function searchAndFocus() {
+    gpsMode = false;
+    gpsCenter = null;
+    const pending = showEventType('all', true);
+    const request = eventRequest;
+    const result = await pending;
+    if (!result || request !== eventRequest) return;
+    result.tabIndex = -1;
+    result.focus({preventScroll: true});
+    result.scrollIntoView({
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      block: 'center',
+    });
   }
   const gpsButton=document.getElementById('nearby-events'), gpsRadius=document.getElementById('search-radius');
   function updateGpsLabel() {
@@ -483,7 +501,8 @@ if (motoList) {
   const initialQuery = searchParams.get('what')?.trim();
   if (initialQuery) document.getElementById('search-what').value = initialQuery;
   if (location.hash === '#motoristicke') revealMoto();
-  else void showEventType('all', Boolean(initialQuery));
+  else if (initialQuery) void searchAndFocus();
+  else void showEventType('all');
   // Kliknutie na kategóriu presunie návštevníka
   // na príslušnú časť stránky.
   categories.forEach(card => {
@@ -504,11 +523,7 @@ if (motoList) {
     });
   });
 
-  // Základná reakcia na vyhľadávanie.
-  searchButton?.addEventListener('click', async () => {
-    gpsMode=false;gpsCenter=null;await showEventType('all',true);
-    document.getElementById('podujatia')?.scrollIntoView({behavior:'smooth',block:'start'});
-  });
+  searchButton?.addEventListener('click', searchAndFocus);
 
   // Tlačidlo mapy.
   const mapButton = document.querySelector('.map-copy button');
