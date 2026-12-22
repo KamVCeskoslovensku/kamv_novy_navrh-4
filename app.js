@@ -312,20 +312,64 @@ if (motoList) {
         const img=document.createElement('img');img.src=src.href;img.alt=name;img.loading='lazy';img.style.cssText='width:100%;max-height:230px;object-fit:contain;border-radius:12px;display:block';
         const caption=document.createElement('figcaption');caption.style.cssText='font-size:11px;overflow-wrap:anywhere';
         const credit=document.createElement('a');credit.href=creditUrl.href;credit.target='_blank';credit.rel='noopener noreferrer';credit.textContent=[author,license,'Wikimedia Commons'].filter(Boolean).join(' · ');caption.append(credit);
-        const lic=meta.LicenseUrl?.value;if(lic){try{const u=new URL(lic);if(u.protocol==='https:'&&u.hostname==='creativecommons.org'){const a=document.createElement('a');a.href=u.href;a.textContent=' · Licencia';caption.append(a);}}catch{}}
+        const lic=meta.LicenseUrl?.value;if(lic){try{const u=new URL(lic);if(u.protocol==='https:'&&u.hostname==='creativecommons.org'){const a=document.createElement('a');a.href=u.href;a.textContent=' · '+eventText('Licencia');caption.append(a);}}catch{}}
         figure.append(img,caption);img.addEventListener('error',()=>figure.remove(),{once:true});card.prepend(figure);
       }catch{}
     }
-    const placeQuery=/^(turistik\w*|vylet\w*|prirod\w*|hrad\w*|zam\w*|kupalis\w*|kupan\w*|vyhliad\w*|rozhled\w*|rozhlad\w*|cykl\w*)$/.test(what.trim());
-    if(placeQuery && type==='all'&&!gpsMode){
-      const broad=/^(turistik|vylet)/.test(what);
-      const kind=/^(hrad|zam)/.test(what)?'Hrady':/^(kupalis|kupan)/.test(what)?'Kúpanie':/^cykl/.test(what)?'Cyklistika':/^prirod/.test(what)?'Príroda':'Turistika';
+    const tripKeywords = [
+      [/^(turistik\w*|vylet\w*|hiking|hikes?|trips?|walking|wycieczk\w*|turystyka piesza|kirandul\w*|turaz\w*|tura)$/, 'all'],
+      [/^(hrad\w*|zam\w*|castles?|chateaux|palaces?|palac\w*|varak|kastely\w*)$/, 'Hrady'],
+      [/^(kupalis\w*|kupan\w*|swimming|kapiel\w*|basen\w*|furdo\w*|usz\w*)$/, 'Kúpanie'],
+      [/^(cykl\w*|cycling|biking|rower\w*|kerekpar\w*)$/, 'Cyklistika'],
+      [/^(prirod\w*|nature|przyrod\w*|termeszet\w*)$/, 'Príroda'],
+      [/^(vyhliad\w*|rozhled\w*|rozhlad\w*|viewpoints?|punkty widokowe|punkt widokowy|kilato\w*)$/, 'Turistika'],
+    ];
+    const kind = tripKeywords.find(([pattern]) => pattern.test(what.trim()))?.[1];
+    if (kind && type === 'all' && !gpsMode) {
+      const broad = kind === 'all';
       const places=touristPoints.filter(p=>(broad?['Turistika','Príroda','Hrady','Kúpanie','Kultúra','Rodina'].includes(p[0]):p[0]===kind)&& (country==='all'||(country==='sk'&&localSlovakNames.has(p[1])||country==='cz'&&czechNames.has(p[1])))).map(p=>{
         const rad=Math.PI/180;let km=null;if(center){const a=Math.sin((p[2]-center.latitude)*rad/2)**2+Math.cos(center.latitude*rad)*Math.cos(p[2]*rad)*Math.sin((p[3]-center.longitude)*rad/2)**2;km=12742*Math.asin(Math.sqrt(Math.min(1,a)));}return {p,km};
       }).filter(x=>!where||center||normalizeEvent(x.p[1]).includes(normalizeEvent(where))).sort((a,b)=>(a.km??0)-(b.km??0));
-      status.textContent='Výletné ciele: '+places.length+' • orientačné vzdialenosti vzdušnou čiarou'+(center?' od '+center.name:where?' • mesto sa nepodarilo lokalizovať':'');
-      const groups=center?[[ 'Do '+radius+' km',places.filter(x=>x.km<=radius)],[radius+'+ km – vzdialenejšie výlety',places.filter(x=>x.km>radius)]]:[['Výletné ciele',places]];
-      for(const [label,items] of groups){const h=document.createElement('h3');h.textContent=label+' ('+items.length+')';h.style.gridColumn='1/-1';list.append(h);for(const {p,km} of items){const card=document.createElement('article');card.className='event-card';const title=document.createElement('h3');title.textContent=p[1];const info=document.createElement('p');info.textContent=p[0]+(km===null?'':' • približne '+km.toFixed(1)+' km');const desc=document.createElement('p');desc.textContent=p[4]||'Pred návštevou overte dostupnosť.';const link=document.createElement('a');link.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p[1]);link.textContent='Mapa a navigácia →';link.target='_blank';link.rel='noopener noreferrer';card.append(title,info,desc,link);list.append(card);void addTouristPhoto(card,p[1]);}}
+      status.textContent = [
+        eventText('Výletné ciele: {count}', {count: places.length}),
+        center && eventText('vzdialenosť vzdušnou čiarou od {place}', {place: center.name}),
+        where && !center && eventText('Mesto sa nepodarilo lokalizovať. Zobrazujem iba zhodu názvu mesta.'),
+      ].filter(Boolean).join(' • ');
+      const groups = center ? [
+        [eventText('Do {radius} km', {radius}), places.filter(({km}) => km <= radius)],
+        [eventText('{radius}+ km – vzdialenejšie výlety', {radius}), places.filter(({km}) => km > radius)],
+      ] : [[eventText('Výletné ciele'), places]];
+      const distance = new Intl.NumberFormat(document.documentElement.lang, {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1,
+      });
+      for (const [label, items] of groups) {
+        const heading = document.createElement('h3');
+        heading.textContent = label + ' (' + items.length + ')';
+        heading.style.gridColumn = '1/-1';
+        list.append(heading);
+        for (const {p: [category, name, , , description], km} of items) {
+          const card = document.createElement('article');
+          card.className = 'event-card';
+          const title = document.createElement('h3');
+          title.textContent = name;
+          const info = document.createElement('p');
+          info.textContent = [
+            eventText(category),
+            km !== null && eventText('približne {distance} km', {distance: distance.format(km)}),
+          ].filter(Boolean).join(' • ');
+          const desc = document.createElement('p');
+          desc.textContent = eventText(description || 'Pred návštevou overte dostupnosť.');
+          const link = document.createElement('a');
+          link.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(name);
+          link.textContent = eventText('Mapa a navigácia →');
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          card.append(title, info, desc, link);
+          list.append(card);
+          void addTouristPhoto(card, name);
+        }
+      }
       return;
     }
     let matches=podujatia.filter(p=>p.datum&&Number.isFinite(Date.parse(p.datum))&&(country==='all'||(country==='sk'?['Pútač.sk','Regionálny kalendár','Jasná'].includes(p.zdroj):['GoToBrno','GoToBrno.cz','Visit Ostrava'].includes(p.zdroj)))&&(type==='all'||(patterns[type]?.test(normalizeEvent(p.kategoria+' '+p.nazov)) && (type!=='fair'||!(/\b(?:kino|film\w*|divadl\w*|prednask\w*|sport\w*)\b/.test(normalizeEvent(p.kategoria)) && !patterns.fair.test(normalizeEvent(p.nazov))))))&&(!what||normalizeEvent([p.nazov,p.kategoria,p.popis].join(' ')).includes(what))&&(!when||(String(p.datum).slice(0,10)<=when&&String(p.koniec||p.datum).slice(0,10)>=when))).map(p=>{
@@ -496,17 +540,17 @@ if (mapaElement && typeof L !== 'undefined') {
     const popup=document.createElement('div');
     const title=document.createElement('strong');title.textContent=name;popup.append(title);
     if(detail){const p=document.createElement('p');p.textContent=detail;popup.append(p);}
-    const link=document.createElement('a');link.textContent='🗺️ Otvoriť v Google Maps';link.target='_blank';link.rel='noopener noreferrer';link.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(name+' '+lat+','+lon);popup.append(link);
-    try{const u=new URL(url);if(['https:','http:'].includes(u.protocol)){const more=document.createElement('a');more.href=u.href;more.target='_blank';more.rel='noopener noreferrer';more.textContent='Viac informácií';popup.append(document.createElement('br'),more);}}catch{}
+    const link=document.createElement('a');link.textContent=eventText('🗺️ Otvoriť v Google Maps');link.target='_blank';link.rel='noopener noreferrer';link.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(name+' '+lat+','+lon);popup.append(link);
+    try{const u=new URL(url);if(['https:','http:'].includes(u.protocol)){const more=document.createElement('a');more.href=u.href;more.target='_blank';more.rel='noopener noreferrer';more.textContent=eventText('Viac informácií');popup.append(document.createElement('br'),more);}}catch{}
     L.circleMarker([lat,lon],{radius:8,color:colors[group],fillColor:colors[group],fillOpacity:0.85,weight:2}).bindPopup(popup).addTo(groups[group]);
   }
-  for(const [group,name,lat,lon,description] of points)addPoint(group,name,lat,lon,(description?description+' ':'')+'Orientačný bod – pred cestou overte dostupnosť.');
+  for(const [group,name,lat,lon,description] of points)addPoint(group,name,lat,lon,[description && eventText(description),eventText('Orientačný bod – pred cestou overte dostupnosť.')].filter(Boolean).join(' '));
   for(const p of podujatia){
     const k=String(p.kategoria||'').toLowerCase();
     const group=/motor|auto|moto|rally|zraz/.test(k)?'Moto':/hudba|koncert|festival/.test(k)?'Hudba':/šport|sport|beh/.test(k)?'Šport':/divadlo|kultúra|kultura|výstava|vystava/.test(k)?'Kultúra':'Podujatia';
-    addPoint(group,p.nazov,p.lat,p.lon??p.lng,[p.mesto,p.datum?new Date(p.datum).toLocaleString('sk-SK'):'',p.popis].filter(Boolean).join(' · '),p.url);
+    addPoint(group,p.nazov,p.lat,p.lon??p.lng,[p.mesto,p.datum?new Date(p.datum).toLocaleString(document.documentElement.lang || 'sk'):'',p.popis].filter(Boolean).join(' · '),p.url);
   }
-  const overlays={};for(const name of Object.keys(groups))overlays['<span style="color:'+colors[name]+'">●</span> '+name]=groups[name];
+  const overlays={};for(const name of Object.keys(groups))overlays['<span style="color:'+colors[name]+'">●</span> '+eventText(name)]=groups[name];
   L.control.layers(null,overlays,{collapsed:true}).addTo(mapa);
   setTimeout(()=>mapa.invalidateSize(),300);
 
