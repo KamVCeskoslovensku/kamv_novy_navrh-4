@@ -28,6 +28,7 @@ const eventTranslations = {
   "Vyhľadávam podujatia…": ["Vyhledávám akce…", "Searching for events…", "Wyszukuję wydarzenia…", "Programok keresése…"],
   "Zisťujem aktuálnu polohu…": ["Zjišťuji aktuální polohu…", "Finding your location…", "Ustalam Twoją lokalizację…", "A tartózkodási hely meghatározása…"],
   "Poloha nie je dostupná. Povoľ GPS a skús znova.": ["Poloha není dostupná. Povol přístup k poloze a zkus to znovu.", "Location is unavailable. Allow location access and try again.", "Lokalizacja jest niedostępna. Zezwól na dostęp do lokalizacji i spróbuj ponownie.", "A tartózkodási hely nem érhető el. Engedélyezd a helyhozzáférést, majd próbáld újra."],
+  "Trasa Poprvé v Brně (2 hodiny)": ["Trasa Poprvé v Brně (2 hodiny)", "First time in Brno walking route (2 hours)", "Trasa Pierwszy raz w Brnie (2 godziny)", "Első alkalommal Brnóban – sétaútvonal (2 óra)"],
 };
 function eventText(message, values = {}) {
   const index = ['cs', 'en', 'pl', 'hu'].indexOf(document.documentElement.lang);
