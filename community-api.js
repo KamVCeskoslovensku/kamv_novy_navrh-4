@@ -52,6 +52,54 @@ export async function readConfig() {
   return response.json();
 }
 
+export function sessionKeys(url) {
+  const suffix = new URL(url).hostname === 'ijctkszgvhinoubtbyfb.supabase.co' ? '' : ':' + url;
+  return { access: 'kamv_access_token' + suffix, refresh: 'kamv_refresh_token' + suffix };
+}
+
+export async function restoreSession({ url, key }) {
+  const keys = sessionKeys(url);
+  const read = async () => {
+    let access = localStorage.getItem(keys.access);
+    const refresh = localStorage.getItem(keys.refresh);
+    if (!access && !refresh) return;
+    const getUser = async () => {
+      const response = await fetch(url + '/auth/v1/user', {
+        headers: { apikey: key, Authorization: 'Bearer ' + access }, signal: requestDeadline(),
+      });
+      if ([401, 403].includes(response.status)) return;
+      return (await checked(response)).json();
+    };
+    let user = access ? await getUser() : undefined;
+    if (!user && refresh) {
+      const response = await fetch(url + '/auth/v1/token?grant_type=refresh_token', {
+        method: 'POST', headers: { apikey: key, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refresh_token: refresh }), signal: requestDeadline(),
+      });
+      if (![400, 401, 403].includes(response.status)) {
+        const session = await (await checked(response)).json();
+        if (localStorage.getItem(keys.refresh) !== refresh) return;
+        access = session.access_token;
+        localStorage.setItem(keys.access, access);
+        localStorage.setItem(keys.refresh, session.refresh_token);
+        user = session.user ?? await getUser();
+        if (user && !user.is_anonymous) return { access, user };
+        if (localStorage.getItem(keys.access) === access) {
+          localStorage.removeItem(keys.access);
+          localStorage.removeItem(keys.refresh);
+        }
+        return;
+      }
+    }
+    if (user && !user.is_anonymous) return { access, user };
+    if (localStorage.getItem(keys.access) === access && localStorage.getItem(keys.refresh) === refresh) {
+      localStorage.removeItem(keys.access);
+      localStorage.removeItem(keys.refresh);
+    }
+  };
+  return navigator.locks ? navigator.locks.request(keys.refresh, read) : read();
+}
+
 export async function connect(token = () => '') {
   const { url, key, owner } = await readConfig();
   async function request(path, { signal = requestDeadline(), ...options } = {}) {
@@ -72,6 +120,7 @@ export async function connect(token = () => '') {
   }
   return {
     url, owner, request, json, signed,
+    restoreSession: () => restoreSession({ url, key }),
     rpc: async (name, args = {}) => {
       const r = await json('/rest/v1/rpc/community_' + name, args);
       return r.status === 204 ? undefined : r.json();

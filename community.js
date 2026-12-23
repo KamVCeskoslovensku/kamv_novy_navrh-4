@@ -28,26 +28,6 @@ function clearSession() {
   localStorage.removeItem(accessKey);
   localStorage.removeItem(refreshKey);
 }
-async function identify() {
-  if (!access) return;
-  try {
-    user = await (await api.request('/auth/v1/user')).json();
-  } catch (error) {
-    if (error.status !== 401 && error.status !== 403) throw error;
-    const refresh = localStorage.getItem(refreshKey);
-    access = '';
-    if (!refresh) return clearSession();
-    try {
-      await session(await (await api.json('/auth/v1/token?grant_type=refresh_token', { refresh_token: refresh })).json());
-      user = await (await api.request('/auth/v1/user')).json();
-    } catch (failure) {
-      if (![400, 401, 403].includes(failure.status)) throw failure;
-      clearSession();
-    }
-  }
-  if (user?.is_anonymous) clearSession();
-}
-
 const returnKey = 'kamv_community_signin_return';
 let returnToGallery = false;
 let scrollToGalleryAfterSignIn = false;
@@ -293,8 +273,9 @@ try {
     report('Odkaz už vypršal alebo je neplatný. Vyžiadaj si nový.');
     history.replaceState(null, '', location.pathname + location.search + '#pridat');
   }
-  access = localStorage.getItem(accessKey) || '';
-  await identify();
+  const restored = await api.restoreSession();
+  access = restored?.access || '';
+  user = restored?.user;
   if (user && user.id === api.owner) {
     byId('community-home').parentElement.append(node('a', translate('Administrácia komunity'), { href: '/admin/' }));
   }

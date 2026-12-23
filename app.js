@@ -539,26 +539,16 @@ const refreshToken =
     history.replaceState(null, '', cleanUrl.pathname + cleanUrl.search);
   }
 
-  const token = localStorage.getItem('kamv_access_token');
-  if (!token) return;
+  if (!localStorage.getItem('kamv_access_token') && !localStorage.getItem('kamv_refresh_token')) return;
 
   try {
-    const response = await fetch(`${SUPABASE_AUTH_URL}/user`, {
-      headers: {
-        apikey: SUPABASE_KEY,
-        Authorization: `Bearer ${token}`
-      }
-    });
-
-    if (!response.ok) {
-      localStorage.removeItem('kamv_access_token');
-      localStorage.removeItem('kamv_refresh_token');
-      return;
-    }
-
-    const user = await response.json();
-    const tlacidlo = [...document.querySelectorAll('button')]
-      .find(b => b.textContent.trim() === 'Prihlásiť');
+    const { readConfig, restoreSession } = await import('./community-api.js');
+    const config = await readConfig().catch(() => null);
+    const session = await restoreSession(config?.url === SUPABASE_URL
+      ? config : { url: SUPABASE_URL, key: SUPABASE_KEY });
+    if (!session?.user) return;
+    const { access: token, user } = session;
+    const tlacidlo = document.querySelector('.login');
 
     if (tlacidlo) {
       tlacidlo.textContent = '👤 Môj účet';
@@ -580,7 +570,17 @@ const refreshToken =
           finally { localStorage.removeItem('kamv_access_token'); localStorage.removeItem('kamv_refresh_token'); location.reload(); }
         };
         const close = document.createElement('button'); close.type = 'button'; close.textContent = 'Zavrieť'; close.onclick = () => dialog.close();
-        form.append(h,p,a,document.createElement('hr'),logout,close); dialog.showModal();
+        form.append(h, p);
+        if (config?.url === SUPABASE_URL && user.id === config.owner) {
+          const admin = document.createElement('a');
+          admin.href = '/admin/';
+          admin.textContent = translatePageText('Správa fotiek a podujatí');
+          const row = document.createElement('p');
+          row.append(admin);
+          form.append(row);
+        }
+        form.append(a, document.createElement('hr'), logout, close);
+        dialog.showModal();
       };
     }
   } catch (error) {

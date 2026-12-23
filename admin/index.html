@@ -14,7 +14,7 @@
 </template>
 <script type="module">
 import { communityReview } from "./community-review.js";
-import { node, readConfig } from "../community-api.js";
+import { node, readConfig, restoreSession, sessionKeys } from "../community-api.js";
 const $=id=>document.getElementById(id);
 const config=await readConfig().catch(()=>({}));
 const {url:base,key,owner}=config;let token='',offset=0,selected=new Set();
@@ -32,31 +32,27 @@ function openPanel() {
   void load(true);
 }
 
-const tokenSuffix = base && new URL(base).hostname !== 'ijctkszgvhinoubtbyfb.supabase.co' ? ':' + base : '';
-const communityAccessKey = 'kamv_access_token' + tokenSuffix;
-const communityRefreshKey = 'kamv_refresh_token' + tokenSuffix;
-const useCommunitySession = node('button', 'Použiť prihlásenie z Komunity', { type: 'button' });
-$('form').before(useCommunitySession);
-useCommunitySession.onclick = async () => {
-  token = localStorage.getItem(communityAccessKey) || '';
-  if (!token) return msg('Najprv sa prihlás e-mailom v Komunite v tomto prehliadači.');
-  useCommunitySession.disabled = true;
+const keys = base ? sessionKeys(base) : {};
+async function openExistingSession() {
+  if (!base || !key || !owner) return;
   try {
-    const currentUser = await (await api('/auth/v1/user')).json();
-    if (currentUser.id !== owner) throw Error('Tento účet nemá prístup do administrácie.');
+    const session = await restoreSession(config);
+    if (!session?.user) return;
+    if (session.user.id !== owner) {
+      msg('Tento účet nemá prístup do administrácie.');
+      return;
+    }
+    token = session.access;
     openPanel();
-  } catch (error) {
-    reset();
-    msg(error.message === 'Požiadavka zlyhala (401).' ? 'Prihlásenie vypršalo. Vráť sa do Komunity a prihlás sa znova.' : error.message);
-  } finally {
-    useCommunitySession.disabled = false;
+  } catch {
+    msg('Prihlásenie sa nepodarilo overiť. Obnov stránku a skús znova.');
   }
-};
-$('form').onsubmit=async e=>{e.preventDefault();try{const r=await api('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:$('email').value,password:$('password').value})});const s=await r.json();$('password').value='';if(s.user?.id!==owner)throw Error('Prístup nie je povolený.');token=s.access_token;openPanel();}catch(e){reset();msg(e.message);}};
+}
+$('form').onsubmit=async e=>{e.preventDefault();try{const r=await api('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:$('email').value,password:$('password').value})});const s=await r.json();$('password').value='';if(s.user?.id!==owner)throw Error('Prístup nie je povolený.');localStorage.setItem(keys.access,s.access_token);localStorage.setItem(keys.refresh,s.refresh_token);token=s.access_token;openPanel();}catch(e){reset();msg(e.message);}};
 $('logout').onclick = async () => {
-  if (token && token === localStorage.getItem(communityAccessKey)) {
-    localStorage.removeItem(communityAccessKey);
-    localStorage.removeItem(communityRefreshKey);
+  if (token && token === localStorage.getItem(keys.access)) {
+    localStorage.removeItem(keys.access);
+    localStorage.removeItem(keys.refresh);
   }
   try { await api('/auth/v1/logout?scope=local', { method: 'POST' }); } catch {}
   reset();
@@ -100,5 +96,6 @@ $('filter').onchange=()=>load(true);$('reload').onclick=()=>load(true);$('more')
 $('forgot').onclick=async()=>{if(!$('email').reportValidity())return;const b=$('forgot');b.disabled=true;try{await api('/auth/v1/recover?redirect_to='+encodeURIComponent(location.origin+'/admin/'),{method:'POST',body:JSON.stringify({email:$('email').value.trim()})});msg('Ak je účet dostupný, príde odkaz na obnovu hesla. Skontroluj aj spam.');}catch(e){msg('Obnova zlyhala: '+e.message);}finally{b.disabled=false;}};
 const fragment=new URLSearchParams(location.hash.slice(1));
 if(fragment.has('access_token')||fragment.has('error')){history.replaceState(null,'',location.pathname);if(fragment.get('type')==='recovery'&&fragment.get('access_token')){token=fragment.get('access_token');try{const u=await (await api('/auth/v1/user')).json();if(u.id!==owner)throw Error('Prístup nie je povolený.');$('login').hidden=true;$('recovery').hidden=false;msg('Nastav nové heslo (aspoň 12 znakov).');}catch(e){token='';msg(e.message);}}else{msg('Odkaz na obnovu je neplatný alebo vypršal.');}}
+else await openExistingSession();
 $('newform').onsubmit=async e=>{e.preventDefault();if($('newpass').value!==$('repeatpass').value)return msg('Heslá sa nezhodujú.');try{await api('/auth/v1/user',{method:'PUT',body:JSON.stringify({password:$('newpass').value})});$('newpass').value='';$('repeatpass').value='';try{await api('/auth/v1/logout',{method:'POST'});}catch{}$('recovery').hidden=true;reset();msg('Heslo bolo zmenené. Prihlás sa novým heslom.');}catch(e){msg(e.message);}};
 </script></html>
