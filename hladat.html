@@ -69,7 +69,26 @@
 </details>
 </header>
 <dialog id="kamv-login-dialog" style="max-width:min(420px,90vw);border:1px solid #aac4b5;border-radius:16px;padding:22px"><form id="kamv-login-form"><h2>Prihlásenie e-mailom</h2><p>E-mail použijeme na vytvorenie účtu a zaslanie prihlasovacieho odkazu cez Supabase. Prihlásenie nie je potrebné na prezeranie výletov.</p><p><a href="#kamv-sukromie" onclick="document.getElementById('kamv-login-dialog').close()">Informácie o súkromí a kontakt</a></p><label for="kamv-email">E-mail</label><input id="kamv-email" type="email" autocomplete="email" required style="display:block;width:100%;box-sizing:border-box;margin:8px 0"><button type="submit">Odoslať odkaz</button> <button type="button" onclick="this.closest('dialog').close()">Zavrieť</button><p id="kamv-login-status" role="status"></p></form></dialog>
-<script>document.getElementById('kamv-login-form').addEventListener('submit',async e=>{e.preventDefault();const b=e.target.querySelector('[type=submit]'),s=document.getElementById('kamv-login-status');b.disabled=true;s.textContent='Odosielam…';try{await prihlasitSa(document.getElementById('kamv-email').value.trim());s.textContent='Skontroluj svoju e-mailovú schránku.';}catch{ s.textContent='Odkaz sa nepodarilo odoslať. Skús neskôr.';}finally{b.disabled=false;}});</script>
+<script>
+document.getElementById('kamv-login-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const button = event.currentTarget.querySelector('[type=submit]');
+  const status = document.getElementById('kamv-login-status');
+  if (button.disabled) return;
+  button.disabled = true;
+  status.textContent = translatePageText('Odosielam…');
+  try {
+    const sent = await prihlasitSa(document.getElementById('kamv-email').value.trim());
+    status.textContent = translatePageText(sent
+      ? 'Skontroluj svoju e-mailovú schránku.'
+      : 'Odosielanie prihlasovacích e-mailov je dočasne obmedzené. Ak už máš čerstvý odkaz, použi ho. Inak si neskôr vyžiadaj jeden nový odkaz.');
+  } catch {
+    status.textContent = translatePageText('Odkaz sa nepodarilo odoslať. Skús neskôr.');
+  } finally {
+    button.disabled = false;
+  }
+});
+</script>
 
 
 <main id="top">
@@ -614,6 +633,11 @@ document.querySelectorAll('[data-language]').forEach(link => {
 
 const preklady = {
 pl: {
+  "Odosielam…": "Wysyłanie…",
+  "Skontroluj svoju e-mailovú schránku.": "Sprawdź swoją skrzynkę e-mail.",
+  "Odosielanie prihlasovacích e-mailov je dočasne obmedzené. Ak už máš čerstvý odkaz, použi ho. Inak si neskôr vyžiadaj jeden nový odkaz.": "Wysyłanie wiadomości logowania jest chwilowo ograniczone. Jeśli masz świeży link, użyj go. W przeciwnym razie poproś później o jeden nowy link.",
+  "Odkaz sa nepodarilo odoslať. Skús neskôr.": "Nie udało się wysłać linku. Spróbuj później.",
+
   "Hrady a zámky · 20 tipov": "Zamki i pałace · 20 propozycji",
   "Kempingy · 14 tipov": "Kempingi · 14 propozycji",
   "Navigovať": "Nawiguj",
@@ -803,6 +827,11 @@ pl: {
   "📍 Akcie v mojom okolí (do 50 km)": "📍 Wydarzenia w pobliżu (do 50 km)"
 },
 hu: {
+  "Odosielam…": "Küldés…",
+  "Skontroluj svoju e-mailovú schránku.": "Ellenőrizd a postaládádat.",
+  "Odosielanie prihlasovacích e-mailov je dočasne obmedzené. Ak už máš čerstvý odkaz, použi ho. Inak si neskôr vyžiadaj jeden nový odkaz.": "A bejelentkezési e-mailek küldése átmenetileg korlátozott. Ha van friss linked, használd azt. Ellenkező esetben később kérj egy új linket.",
+  "Odkaz sa nepodarilo odoslať. Skús neskôr.": "A linket nem sikerült elküldeni. Próbáld újra később.",
+
   "Hrady a zámky · 20 tipov": "Várak és kastélyok · 20 tipp",
   "Kempingy · 14 tipov": "Kempingek · 14 tipp",
   "Navigovať": "Navigáció",
@@ -992,6 +1021,11 @@ hu: {
   "📍 Akcie v mojom okolí (do 50 km)": "📍 Események a közelemben (50 km-en belül)"
 },
 cs: {
+  "Odosielam…": "Odesílám…",
+  "Skontroluj svoju e-mailovú schránku.": "Zkontroluj svou e-mailovou schránku.",
+  "Odosielanie prihlasovacích e-mailov je dočasne obmedzené. Ak už máš čerstvý odkaz, použi ho. Inak si neskôr vyžiadaj jeden nový odkaz.": "Odesílání přihlašovacích e-mailů je dočasně omezené. Pokud už máš čerstvý odkaz, použij ho. Jinak si později vyžádej jeden nový odkaz.",
+  "Odkaz sa nepodarilo odoslať. Skús neskôr.": "Odkaz se nepodařilo odeslat. Zkus to později.",
+
   "Hrady a zámky · 20 tipov": "Hrady a zámky · 20 tipů",
   "Kempingy · 14 tipov": "Kempy · 14 tipů",
   "Navigovať": "Navigovat",
@@ -1076,6 +1110,11 @@ cs: {
   'Česko a Slovensko na jednom mieste.': 'Česko a Slovensko na jednom místě.',
 },
   en: {
+  "Odosielam…": "Sending…",
+  "Skontroluj svoju e-mailovú schránku.": "Check your email inbox.",
+  "Odosielanie prihlasovacích e-mailov je dočasne obmedzené. Ak už máš čerstvý odkaz, použi ho. Inak si neskôr vyžiadaj jeden nový odkaz.": "Sign-in emails are temporarily rate-limited. If you have a recent link, use it. Otherwise, request one new link later.",
+  "Odkaz sa nepodarilo odoslať. Skús neskôr.": "The link could not be sent. Try again later.",
+
   "Hrady a zámky · 20 tipov": "Castles and châteaux · 20 ideas",
   "Kempingy · 14 tipov": "Campsites · 14 ideas",
   "Navigovať": "Get directions",
