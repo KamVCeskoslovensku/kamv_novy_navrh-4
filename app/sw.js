@@ -1,1 +1,37 @@
-const CACHE='kamv-app-v1';self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','./manifest.webmanifest','./icon.svg']))));self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||!e.request.url.startsWith(self.registration.scope))return;e.respondWith(fetch(e.request).catch(()=>caches.match(e.request).then(r=>r||(e.request.mode==='navigate'?caches.match('./'):Response.error()))))});
+const CACHE = 'kamv-app-v2';
+const HOME = new URL('./', self.location);
+const shell = [
+  './',
+  './manifest.webmanifest',
+  './icon.svg',
+  './icon-180.png',
+  './01091BF3-01CF-4D4C-B5EC-2D9F0604F162.png',
+  './2F0FBC17-6356-46B9-A966-58672758860F.png',
+  '../IMG_3218.jpeg',
+  '../jasna-events.js',
+  '../event-translations.js',
+  '../trip-destinations.js',
+  '../eva.js',
+].map(path => new URL(path, HOME).href);
+const shellURLs = new Set(shell);
+
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(shell)));
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil(caches.delete('kamv-app-v1'));
+});
+
+self.addEventListener('fetch', event => {
+  if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+  const isHome = event.request.mode === 'navigate' &&
+    url.origin === HOME.origin && url.pathname === HOME.pathname;
+  if (!isHome && !shellURLs.has(url.href)) return;
+
+  event.respondWith(fetch(event.request).catch(async () => {
+    const cache = await caches.open(CACHE);
+    return await cache.match(isHome ? HOME.href : url.href) || Response.error();
+  }));
+});
