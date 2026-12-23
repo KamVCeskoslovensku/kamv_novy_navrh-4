@@ -504,9 +504,11 @@ async function prihlasitSa(email) {
     }
   );
 
+  if (response.status === 429) return false;
   if (!response.ok) {
     throw new Error('Nepodarilo sa odoslať prihlasovací e-mail.');
   }
+  return true;
 }
 
 // Dokončenie prihlásenia cez e-mailový odkaz Supabase
