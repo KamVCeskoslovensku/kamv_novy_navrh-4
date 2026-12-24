@@ -88,7 +88,48 @@ const noveMotoPodujatia = [];
 // Nové podujatia pridáme po zverejnení kalendára 2027.
 // Archív motocyklových podujatí SMF 2026
 const aktualneSmfPodujatia = smfPodujatia.filter(p => p.datum && new Date(p.datum) >= new Date());
+async function addOravaCastlePhoto(container) {
+  try {
+    const { connect } = await import('./community-api.js');
+    const api = await connect();
+    const src = await api.signed({
+      bucket: 'community-photos',
+      path: '35a8b8dd-f432-440e-8c3d-19964d68321a/1',
+    });
+    if (!container.isConnected) return;
+    const figure = document.createElement('figure');
+    figure.style.margin = '0 0 12px';
+    const photo = document.createElement('img');
+    photo.alt = eventText('Osvetlený Oravský hrad v noci');
+    photo.loading = 'lazy';
+    photo.style.cssText = 'display:block;width:100%;aspect-ratio:16/9;object-fit:contain;border-radius:12px';
+    photo.addEventListener('error', () => figure.remove(), { once: true });
+    const caption = document.createElement('figcaption');
+    const link = document.createElement('a');
+    link.href = '/komunita.html?lang=' + encodeURIComponent(document.documentElement.lang) + '#galeria-sekcia';
+    link.textContent = eventText('Foto z komunity KamV') + ' · Admin';
+    caption.append(link);
+    figure.append(photo, caption);
+    container.prepend(figure);
+    photo.src = src;
+  } catch {
+    // The destination still works when the community photo is unavailable.
+  }
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
+  const castleTip = document.querySelector('[data-orava-castle-photo]');
+  if (castleTip) {
+    const castleList = castleTip.closest('details');
+    const loadPhoto = () => {
+      if (!castleList.open) return;
+      castleList.removeEventListener('toggle', loadPhoto);
+      void addOravaCastlePhoto(castleTip);
+    };
+    castleList.addEventListener('toggle', loadPhoto);
+    loadPhoto();
+  }
+
   const categories = document.querySelectorAll('.category-card');
   const searchBox = document.querySelector('.search-box');
  const searchButton = searchBox?.querySelector('button') || document.querySelector('.search-box + button');
@@ -188,6 +229,7 @@ if (motoList) {
     // Exact encyclopedia articles only; no unrelated stock photos.
     const photoPages={'Levický hrad':'Levický hrad','Vápnik – Šiklóš':'Vápnik (vrch)','Skalné obydlia Brhlovce':'Skalné obydlia v Brhlovciach','Arborétum Mlyňany':'Arborétum Mlyňany','Počúvadlianske jazero':'Počúvadlianske jazero','Sitno':'Sitno (vrch)','Hrad Gýmeš':'Gýmeš','Hrad Hrušov':'Hrušov (hrad)','Nitriansky hrad':'Nitriansky hrad','Rakytov':'Rakytov (Veľká Fatra)'};
     async function addTouristPhoto(card,name){
+      if (name === "Oravský hrad") return addOravaCastlePhoto(card);
       if(!Object.prototype.hasOwnProperty.call(photoPages,name))return;
       try{
         const q=new URLSearchParams({action:'query',format:'json',origin:'*',redirects:'1',prop:'pageimages',piprop:'name',pilicense:'free',titles:photoPages[name]});
