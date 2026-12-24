@@ -1,10 +1,11 @@
-const CACHE = 'kamv-app-v2';
+const CACHE = 'kamv-app-v3';
 const HOME = new URL('./', self.location);
 const shell = [
   './',
   './manifest.webmanifest',
-  './icon.svg',
-  './icon-180.png',
+  './kamv-logo-180.png',
+  './kamv-logo-192.png',
+  './kamv-logo-512.png',
   './01091BF3-01CF-4D4C-B5EC-2D9F0604F162.png',
   './2F0FBC17-6356-46B9-A966-58672758860F.png',
   '../IMG_3218.jpeg',
@@ -20,7 +21,7 @@ self.addEventListener('install', event => {
 });
 
 self.addEventListener('activate', event => {
-  event.waitUntil(caches.delete('kamv-app-v1'));
+  event.waitUntil(Promise.all(['kamv-app-v1', 'kamv-app-v2'].map(name => caches.delete(name))));
 });
 
 self.addEventListener('fetch', event => {
