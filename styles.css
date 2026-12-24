@@ -629,3 +629,9 @@ html {
     background-position: center 25% !important;
   }
 }
+
+.castle-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}

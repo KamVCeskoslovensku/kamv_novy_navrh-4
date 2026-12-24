@@ -88,6 +88,21 @@ const noveMotoPodujatia = [];
 // Nové podujatia pridáme po zverejnení kalendára 2027.
 // Archív motocyklových podujatí SMF 2026
 const aktualneSmfPodujatia = smfPodujatia.filter(p => p.datum && new Date(p.datum) >= new Date());
+function addOravaCastleContact(container) {
+  const hours = document.createElement('a');
+  hours.href = 'https://www.oravskemuzeum.sk/expozicie/oravsky-hrad/otvaracie-hodiny/';
+  hours.target = '_blank';
+  hours.rel = 'noopener noreferrer';
+  hours.textContent = eventText('Overiť otváracie hodiny');
+  const phone = document.createElement('a');
+  phone.href = 'tel:+421435816151';
+  phone.textContent = eventText('Zavolať na hrad') + ' · 043 581 61 51';
+  const actions = document.createElement('p');
+  actions.className = 'castle-contact';
+  actions.append(hours, phone);
+  container.append(actions);
+}
+
 async function addOravaCastlePhoto(container) {
   try {
     const { connect } = await import('./community-api.js');
@@ -120,6 +135,7 @@ async function addOravaCastlePhoto(container) {
 document.addEventListener('DOMContentLoaded', async () => {
   const castleTip = document.querySelector('[data-orava-castle-photo]');
   if (castleTip) {
+    addOravaCastleContact(castleTip);
     const castleList = castleTip.closest('details');
     const loadPhoto = () => {
       if (!castleList.open) return;
@@ -318,6 +334,7 @@ if (motoList) {
           link.target = '_blank';
           link.rel = 'noopener noreferrer';
           card.append(title, info, desc, link);
+          if (name === "Oravský hrad") addOravaCastleContact(card);
           list.append(card);
           void addTouristPhoto(card, name);
         }
