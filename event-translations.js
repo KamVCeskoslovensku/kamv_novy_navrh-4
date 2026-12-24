@@ -74,6 +74,8 @@ const eventTranslations = {
   "Vyhliadkový cieľ pri Leviciach.": ["Vyhlídkové místo u Levic.", "Viewpoint near Levice.", "Punkt widokowy w pobliżu Levic.", "Kilátópont Léva közelében."],
   "Sezónne kúpalisko; overte otváracie hodiny.": ["Sezónní koupaliště. Ověřte otevírací dobu.", "Seasonal outdoor pool. Check opening hours.", "Sezonowe kąpielisko. Sprawdź godziny otwarcia.", "Szezonális strand. Ellenőrizd a nyitvatartást."],
   "Termálne kúpalisko; overte prevádzku.": ["Termální koupaliště. Ověřte provoz.", "Thermal pool. Check whether it is open.", "Kąpielisko termalne. Sprawdź, czy jest otwarte.", "Termálfürdő. Ellenőrizd, hogy nyitva van-e."],
+  "Osvetlený Oravský hrad v noci": ["Osvětlený Oravský hrad v noci", "Orava Castle illuminated at night", "Oświetlony Zamek Orawski nocą", "A kivilágított árvai vár éjszaka"],
+  "Foto z komunity KamV": ["Fotka z komunity KamV", "Photo from the KamV community", "Zdjęcie społeczności KamV", "Fotó a KamV közösségéből"],
 };
 function eventText(message, values = {}) {
   const index = ['cs', 'en', 'pl', 'hu'].indexOf(document.documentElement.lang);
