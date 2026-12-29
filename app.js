@@ -132,6 +132,102 @@ async function addOravaCastlePhoto(container) {
   }
 }
 
+
+// Weather and location selection for the main search. All coordinates represent
+// the selected place, not the individual mountain summits in the results.
+const kamvPlaceLabel = p => [p.name, p.admin2 || p.admin1, p.country_code].filter(Boolean).join(' – ');
+const kamvPlaceDistance = (a,b) => {
+  const rad=Math.PI/180;
+  const h=Math.sin((a.latitude-b.latitude)*rad/2)**2+Math.cos(a.latitude*rad)*Math.cos(b.latitude*rad)*Math.sin((a.longitude-b.longitude)*rad/2)**2;
+  return 12742*Math.asin(Math.sqrt(Math.min(1,h)));
+};
+function kamvPlaceCandidates(results, where, country) {
+  const [name, ...qualifiers] = where.split(',').map(s=>normalizeEvent(s.trim()));
+  const qualifier = qualifiers.filter(Boolean).join(' ');
+  // Verified municipality centre (Ždiar municipal office, Poprad district).
+  const zdiar={id:'kamv-zdiar-poprad',name:'Ždiar',admin2:'okres Poprad',country_code:'SK',latitude:49.2710141,longitude:20.2627166,feature_code:'PPL',population:1355};
+  const known = name==='zdiar' ? [zdiar] : [];
+  const candidates=[...known,...results].filter(p=>
+    ['SK','CZ'].includes(p.country_code) &&
+    (country==='all'||p.country_code===country.toUpperCase()) &&
+    normalizeEvent(p.name)===name && Number.isFinite(p.latitude) && Number.isFinite(p.longitude) &&
+    (!qualifier || normalizeEvent([p.admin1,p.admin2,p.admin3,p.admin4,p.country,p.country_code].filter(Boolean).join(' ')).includes(qualifier))
+  );
+  const rank = p => (p.id===zdiar.id?1000000000:0) + (/^PPL/.test(p.feature_code||'')?100000000:0) + (p.population||0);
+  candidates.sort((a,b)=>rank(b)-rank(a));
+  return candidates.filter((p,i)=>!candidates.slice(0,i).some(q=>q.country_code===p.country_code&&kamvPlaceDistance(p,q)<3));
+}
+const kamvWeatherText = {
+  title:['Predpoveď počasia','Předpověď počasí','Weather forecast','Prognoza pogody','Időjárás-előrejelzés'],
+  place:['Vybrané miesto','Vybrané místo','Selected location','Wybrane miejsce','Kiválasztott hely'],
+  loading:['Načítavam predpoveď…','Načítám předpověď…','Loading forecast…','Ładowanie prognozy…','Előrejelzés betöltése…'],
+  noPlace:['Pre predpoveď vyberte alebo spresnite miesto.','Pro předpověď vyberte nebo upřesněte místo.','Choose or specify a location for the forecast.','Wybierz lub doprecyzuj miejsce prognozy.','Válasszon vagy pontosítson egy helyet az előrejelzéshez.'],
+  outside:['Predpoveď je dostupná na dnes a najbližších 15 dní.','Předpověď je dostupná na dnes a dalších 15 dní.','Forecasts are available for today and the next 15 days.','Prognoza jest dostępna na dziś i kolejne 15 dni.','Előrejelzés mára és a következő 15 napra érhető el.'],
+  unavailable:['Predpoveď pre tento deň nie je dostupná. Skúste neskôr.','Předpověď pro tento den není dostupná. Zkuste později.','Forecast for this day is unavailable. Try again later.','Prognoza na ten dzień jest niedostępna. Spróbuj później.','Erre a napra nincs előrejelzés. Próbálkozzon később.'],
+  temp:['Teplota min. / max.','Teplota min. / max.','Min. / max. temperature','Temperatura min. / maks.','Min. / max. hőmérséklet'],
+  rain:['Dážď a prehánky','Déšť a přeháňky','Rain and showers','Deszcz i przelotne opady','Eső és záporok'],
+  snow:['Nový sneh','Nový sníh','New snowfall','Nowy śnieg','Friss hó'],
+  wind:['Max. vietor','Max. vítr','Max. wind','Maks. wiatr','Max. szél'],
+  gust:['Max. nárazy vetra','Max. nárazy větru','Max. wind gusts','Maks. porywy wiatru','Max. széllökések'],
+  source:['Zdroj: Open-Meteo','Zdroj: Open-Meteo','Source: Open-Meteo','Źródło: Open-Meteo','Forrás: Open-Meteo'],
+  official:['ALADIN – SHMÚ (oficiálna predpoveď)','ALADIN – SHMÚ (oficiální předpověď)','ALADIN – SHMÚ (official forecast)','ALADIN – SHMÚ (oficjalna prognoza)','ALADIN – SHMÚ (hivatalos előrejelzés)'],
+  note:['Orientačná predpoveď pre vybrané miesto, nie pre horské vrcholy. Pred túrou overte horskú predpoveď a výstrahy.','Orientační předpověď pro vybrané místo, nikoli horské vrcholy. Před túrou ověřte horskou předpověď a výstrahy.','Indicative forecast for the selected location, not mountain peaks. Check mountain forecasts and warnings before hiking.','Orientacyjna prognoza dla wybranego miejsca, nie dla szczytów górskich. Przed wędrówką sprawdź prognozę górską i ostrzeżenia.','Tájékoztató előrejelzés a kiválasztott helyre, nem a hegycsúcsokra. Túra előtt ellenőrizze a hegyi előrejelzést és a riasztásokat.']
+};
+const kamvWx = key => kamvWeatherText[key][Math.max(0,['sk','cs','en','pl','hu'].indexOf(document.documentElement.lang))];
+function kamvForecastDays(date, now=new Date()) {
+  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Bratislava',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
+  return (Date.parse(date+'T00:00:00Z')-Date.parse(today+'T00:00:00Z'))/86400000;
+}
+async function kamvForecast(card, center, date) {
+  const heading=document.createElement('h3');
+  const dateLabel=new Date(date+'T12:00:00Z').toLocaleDateString(document.documentElement.lang||'sk',{timeZone:'UTC'});
+  heading.textContent=kamvWx('title')+' · '+dateLabel;
+  const content=document.createElement('div');
+  content.setAttribute('aria-live','polite');
+  const warning=document.createElement('p');
+  warning.style.cssText='font-size:.875rem;margin:10px 0 0';
+  warning.textContent=kamvWx('note');
+  const links=document.createElement('p');
+  links.style.cssText='font-size:.875rem;display:flex;flex-wrap:wrap;gap:12px;margin:10px 0 0';
+  function addLink(href,label){const a=document.createElement('a');a.href=href;a.textContent=label;a.target='_blank';a.rel='noopener noreferrer';links.append(a);}
+  card.append(heading,content,links,warning);
+  if(!center){content.textContent=kamvWx('noPlace');warning.hidden=true;return;}
+  if(center.country_code==='SK'||!center.country_code) addLink('https://www.shmu.sk/sk/?page=1&id=meteo_num_mgram',kamvWx('official'));
+  const offset=kamvForecastDays(date);
+  if(!Number.isInteger(offset)||offset<0||offset>15){content.textContent=kamvWx('outside');return;}
+  content.textContent=kamvWx('loading');
+  try {
+    const fields=['temperature_2m_min','temperature_2m_max','rain_sum','showers_sum','snowfall_sum','wind_speed_10m_max','wind_gusts_10m_max'];
+    const url=new URL('https://api.open-meteo.com/v1/forecast');
+    url.search=new URLSearchParams({latitude:String(center.latitude),longitude:String(center.longitude),daily:fields.join(','),timezone:'Europe/Bratislava',start_date:date,end_date:date,temperature_unit:'celsius',wind_speed_unit:'kmh',precipitation_unit:'mm'});
+    const response=await fetch(url,{signal:AbortSignal.timeout(10000)});
+    if(!response.ok)throw Error('forecast');
+    const daily=(await response.json()).daily;
+    const i=daily?.time?.indexOf(date)??-1;
+    if(i<0||!fields.some(f=>Number.isFinite(daily[f]?.[i])))throw Error('missing forecast');
+    if(!card.isConnected)return;
+    const value=f=>daily[f]?.[i];
+    const format=(n,unit)=>Number.isFinite(n)?new Intl.NumberFormat(document.documentElement.lang||'sk',{maximumFractionDigits:1}).format(n)+' '+unit:'—';
+    const rain=Number.isFinite(value('rain_sum'))&&Number.isFinite(value('showers_sum'))?value('rain_sum')+value('showers_sum'):null;
+    const metrics=[
+      ['🌡️', 'temp',format(value('temperature_2m_min'),'°C')+' / '+format(value('temperature_2m_max'),'°C')],
+      ['🌧️','rain',format(rain,'mm')],
+      ['🌨️','snow',format(value('snowfall_sum'),'cm')],
+      ['💨','wind',format(value('wind_speed_10m_max'),'km/h')],
+      ['💨','gust',format(value('wind_gusts_10m_max'),'km/h')]
+    ];
+    content.replaceChildren();
+    content.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px';
+    for(const [icon,key,val] of metrics){
+      const metric=document.createElement('div');metric.style.cssText='background:#edf4ef;border-radius:10px;padding:10px;display:grid;gap:4px';
+      const label=document.createElement('small');label.textContent=icon+' '+kamvWx(key);
+      const number=document.createElement('strong');number.textContent=val;
+      metric.append(label,number);content.append(metric);
+    }
+    addLink('https://open-meteo.com/',kamvWx('source'));
+  }catch{if(card.isConnected)content.textContent=kamvWx('unavailable');}
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
   const castleTip = document.querySelector('[data-orava-castle-photo]');
   if (castleTip) {
@@ -208,7 +304,7 @@ if (motoList) {
   const localSlovakNames=new Set(["Levický hrad","Vápnik – Šiklóš","Margita-Ilona","Santovka","Hrad Gýmeš","Počúvadlianske jazero","Skalné obydlia Brhlovce","Hrad Hrušov","Arborétum Mlyňany","Nitriansky hrad","Sitno","Zobor","Štrbské Pleso","Hrebienok","Oravský hrad","Spišský hrad","Bojnický zámok","Trenčiansky hrad","Hrad Devín","Slovenský raj – Podlesok","Donovaly","Jánošíkove diery","Šútovský vodopád","Súľovské skaly","Demänovská jaskyňa slobody","Veľký Rozsutec","Veľký Kriváň","Kráľova hoľa","Chopok","Ďumbier","Liptovská Mara","Vodné dielo Žilina","Dunajská hrádza – Gabčíkovo"]);
   const czechNames=new Set(['Pustevny','Macocha','Karlštejn','Zoo Praha','Lednice','Hluboká nad Vltavou','Lednický zámok','Hrad Bouzov','Adršpašské skaly','Prachovské skály','Sněžka','Praděd','Lysá hora','Radhošť','Ještěd','Klínovec','Velký Javorník','Říp','Milešovka','Třeboň','Lipno nad Vltavou']);
   let eventRequest=0, gpsCenter=null, gpsMode=false, gpsPending=false, activeType="all";
-  const cityCache=new Map();
+  const cityCache=new Map(), citySelections=new Map();
   async function showEventType(type, useKeyword=false) {
     const request=++eventRequest; activeType=type;
     const list=document.getElementById('event-list'), status=document.getElementById('event-type-status'), moto=document.getElementById('motoristicke');
@@ -225,22 +321,49 @@ if (motoList) {
     list.replaceChildren();status.textContent=eventText('Vyhľadávam podujatia…');
     let center=gpsMode?gpsCenter:null;
     if(gpsMode&&!center){status.textContent=gpsPending?eventText('Zisťujem aktuálnu polohu…'):eventText('Poloha nie je dostupná. Povoľ GPS a skús znova.');return;}
+    let placeOptions=[], placeKey='';
     if(where&&!gpsMode){
-      const key=country+'|'+normalizeEvent(where);
+      placeKey=country+'|'+normalizeEvent(where);
       try{
-        if(cityCache.has(key))center=cityCache.get(key);
+        if(cityCache.has(placeKey))placeOptions=cityCache.get(placeKey);
         else {
           const u=new URL('https://geocoding-api.open-meteo.com/v1/search');
-          u.search=new URLSearchParams({name:where,count:'10',language:'sk',...(country==='all'?{}:{countryCode:country.toUpperCase()})});
-          const response=await fetch(u,{signal:AbortSignal.timeout(10000)});
-          if(!response.ok)throw Error('geocoding');
-          const data=await response.json();
-          const candidates=(data.results||[]).filter(x=>['SK','CZ'].includes(x.country_code)&&(country==='all'||x.country_code===country.toUpperCase()));
-          center=candidates.find(x=>normalizeEvent(x.name)===normalizeEvent(where))||null;
-          if(center)cityCache.set(key,center);
+          u.search=new URLSearchParams({name:where.split(',')[0].trim(),count:'50',language:'sk',...(country==='all'?{}:{countryCode:country.toUpperCase()})});
+          let results=[];
+          try{
+            const response=await fetch(u,{signal:AbortSignal.timeout(10000)});
+            if(response.ok)results=(await response.json()).results||[];
+          }catch{}
+          placeOptions=kamvPlaceCandidates(results,where,country);
+          if(placeOptions.length)cityCache.set(placeKey,placeOptions);
         }
+        center=placeOptions.find(p=>String(p.id)===citySelections.get(placeKey))||placeOptions[0]||null;
       }catch{}
       if(request!==eventRequest)return;
+    }
+    if(center||when){
+      const panel=document.createElement('article');
+      panel.className='event-card';
+      panel.style.cssText='grid-column:1/-1;border:1px solid #b5cfc0;background:#f8fbf8';
+      list.append(panel);
+      if(center){
+        const label=document.createElement('p');
+        label.style.cssText='font-weight:600;margin:0 0 10px';
+        label.textContent='📍 '+kamvWx('place')+': '+kamvPlaceLabel(center);
+        panel.append(label);
+        if(placeOptions.length>1){
+          const select=document.createElement('select');
+          select.setAttribute('aria-label',kamvWx('place'));
+          select.style.cssText='width:100%;margin-bottom:12px;max-width:100%;padding:10px;border:1px solid #aebfb5;border-radius:8px;color:#174e3b;background:white';
+          for(const p of placeOptions){
+            const option=document.createElement('option');
+            option.value=String(p.id);option.textContent=kamvPlaceLabel(p);option.selected=p===center;select.append(option);
+          }
+          select.addEventListener('change',()=>{citySelections.set(placeKey,select.value);void showEventType(type,useKeyword);});
+          panel.append(select);
+        }
+      }
+      if(when)void kamvForecast(panel,center,when);
     }
     // Exact encyclopedia articles only; no unrelated stock photos.
     const photoPages={'Levický hrad':'Levický hrad','Vápnik – Šiklóš':'Vápnik (vrch)','Skalné obydlia Brhlovce':'Skalné obydlia v Brhlovciach','Arborétum Mlyňany':'Arborétum Mlyňany','Počúvadlianske jazero':'Počúvadlianske jazero','Sitno':'Sitno (vrch)','Hrad Gýmeš':'Gýmeš','Hrad Hrušov':'Hrušov (hrad)','Nitriansky hrad':'Nitriansky hrad','Rakytov':'Rakytov (Veľká Fatra)'};
@@ -298,7 +421,7 @@ if (motoList) {
         .sort((a, b) => (a.km ?? 0) - (b.km ?? 0));
       status.textContent = [
         eventText('Výletné ciele: {count}', {count: places.length}),
-        center && eventText('vzdialenosť vzdušnou čiarou od {place}', {place: center.name}),
+        center && eventText('vzdialenosť vzdušnou čiarou od {place}', {place: kamvPlaceLabel(center)}),
         where && !center && eventText('Mesto sa nepodarilo lokalizovať. Zobrazujem iba zhodu názvu mesta.'),
       ].filter(Boolean).join(' • ');
       const groups = center ? [
@@ -339,7 +462,7 @@ if (motoList) {
           void addTouristPhoto(card, name);
         }
       }
-      return namedPlaces.length && places.length === 1 ? firstTitle : status;
+      return namedPlaces.length && places.length === 1 && !center && !when ? firstTitle : status;
     }
     let matches=podujatia.filter(p=>p.datum&&Number.isFinite(Date.parse(p.datum))&&(country==='all'||(country==='sk'?['Pútač.sk','Regionálny kalendár','Jasná'].includes(p.zdroj):['GoToBrno','GoToBrno.cz','Visit Ostrava'].includes(p.zdroj)))&&(type==='all'||(patterns[type]?.test(normalizeEvent(p.kategoria+' '+p.nazov)) && (type!=='fair'||!(/\b(?:kino|film\w*|divadl\w*|prednask\w*|sport\w*)\b/.test(normalizeEvent(p.kategoria)) && !patterns.fair.test(normalizeEvent(p.nazov))))))&&(!what||normalizeEvent([p.nazov,p.kategoria,p.popis].join(' ')).includes(what))&&(!when||(String(p.datum).slice(0,10)<=when&&String(p.koniec||p.datum).slice(0,10)>=when))).map(p=>{
       let km=null;
@@ -357,7 +480,7 @@ if (motoList) {
       gpsMode && eventText('Do {radius} km od tvojej polohy', {radius}),
       where && !center && eventText('Mesto sa nepodarilo lokalizovať. Zobrazujem iba zhodu názvu mesta.'),
       eventText('Nájdené podujatia: {count}', {count: matches.length}),
-      center && !gpsMode && eventText('vzdialenosť vzdušnou čiarou od {place}', {place: center.name}),
+      center && !gpsMode && eventText('vzdialenosť vzdušnou čiarou od {place}', {place: kamvPlaceLabel(center)}),
     ].filter(Boolean).join(' • ');
     function appendGroup(label,items){
       if(label){const heading=document.createElement('h3');heading.textContent=label+' ('+items.length+')';heading.style.gridColumn='1/-1';list.append(heading);}
