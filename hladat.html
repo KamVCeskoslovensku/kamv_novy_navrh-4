@@ -68,6 +68,7 @@
   <div class="header-actions">
     <button aria-label="Hľadať">⌕</button>
     <button aria-label="Obľúbené">♡</button>
+    <button type="button" class="page-refresh" aria-label="Obnoviť stránku" onclick="location.reload()"><span aria-hidden="true">↻</span></button>
     <button class="login" type="button" onclick="document.getElementById('kamv-login-dialog').showModal()">Prihlásiť</button>
   </div>
 <details class="language-menu">
@@ -677,6 +678,7 @@ document.querySelectorAll('[data-language]').forEach(link => {
 
 const preklady = {
 pl: {
+  "Obnoviť stránku": "Odśwież stronę",
   "Od dátumu": "Data od",
   "Do dátumu": "Data do",
   "Dátum do musí byť rovnaký alebo neskorší ako dátum od.": "Data końcowa musi być taka sama jak początkowa lub późniejsza.",
@@ -876,6 +878,7 @@ pl: {
   "📍 Akcie v mojom okolí (do 50 km)": "📍 Wydarzenia w pobliżu (do 50 km)"
 },
 hu: {
+  "Obnoviť stránku": "Oldal frissítése",
   "Od dátumu": "Kezdő dátum",
   "Do dátumu": "Záró dátum",
   "Dátum do musí byť rovnaký alebo neskorší ako dátum od.": "A záró dátum nem lehet korábbi a kezdő dátumnál.",
@@ -1075,6 +1078,7 @@ hu: {
   "📍 Akcie v mojom okolí (do 50 km)": "📍 Események a közelemben (50 km-en belül)"
 },
 cs: {
+  "Obnoviť stránku": "Obnovit stránku",
   "Od dátumu": "Od data",
   "Do dátumu": "Do data",
   "Dátum do musí byť rovnaký alebo neskorší ako dátum od.": "Koncové datum musí být stejné nebo pozdější než počáteční.",
@@ -1169,6 +1173,7 @@ cs: {
   'Česko a Slovensko na jednom mieste.': 'Česko a Slovensko na jednom místě.',
 },
   en: {
+  "Obnoviť stránku": "Refresh page",
   "Od dátumu": "From date",
   "Do dátumu": "To date",
   "Dátum do musí byť rovnaký alebo neskorší ako dátum od.": "The end date must be on or after the start date.",
