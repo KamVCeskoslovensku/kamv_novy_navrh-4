@@ -302,7 +302,7 @@ if (motoList) {
   const typeButtons = [...document.querySelectorAll('[data-event-type]')];
   const patterns = {music:/koncert|hudb|music|festival|opera/,culture:/kultur|divadl|theat|vystav|exhib|kino|film|muze/,sport:/sport|futbal|fotbal|hokej|beh|be h|cyklo|maraton/,moto:/motoriz|motocyk|motokros|motocross|motork|moto|rally|enduro|automobil/,family:/rodin|deti|detsk|family|children|pohad|rozprav/,fair:/\b(?:jarmok\w*|jarmark\w*|trh\w*|slavnost\w*|hody|hodov\w*|fair|market\w*|pout\w*|mikulas\w*)\b/,food:/gastro|jedlo|food|vino|pivo|degust|kulin/};
   const localSlovakNames=new Set(["Levický hrad","Vápnik – Šiklóš","Margita-Ilona","Santovka","Hrad Gýmeš","Počúvadlianske jazero","Skalné obydlia Brhlovce","Hrad Hrušov","Arborétum Mlyňany","Nitriansky hrad","Sitno","Zobor","Štrbské Pleso","Hrebienok","Oravský hrad","Spišský hrad","Bojnický zámok","Trenčiansky hrad","Hrad Devín","Slovenský raj – Podlesok","Donovaly","Jánošíkove diery","Šútovský vodopád","Súľovské skaly","Demänovská jaskyňa slobody","Veľký Rozsutec","Veľký Kriváň","Kráľova hoľa","Chopok","Ďumbier","Liptovská Mara","Vodné dielo Žilina","Dunajská hrádza – Gabčíkovo"]);
-  const czechNames=new Set(['Pustevny','Macocha','Karlštejn','Zoo Praha','Lednice','Hluboká nad Vltavou','Lednický zámok','Hrad Bouzov','Adršpašské skaly','Prachovské skály','Sněžka','Praděd','Lysá hora','Radhošť','Ještěd','Klínovec','Velký Javorník','Říp','Milešovka','Třeboň','Lipno nad Vltavou']);
+  const czechNames=new Set(['Pustevny','Macocha','Karlštejn','Zoo Praha','Lednice','Hluboká nad Vltavou','Lednický zámok','Hrad Bouzov','Adršpašské skaly','Prachovské skály','Špindlerův Mlýn','Labská přehrada','Medvědín','Sněžka','Praděd','Lysá hora','Radhošť','Ještěd','Klínovec','Velký Javorník','Říp','Milešovka','Třeboň','Lipno nad Vltavou']);
   let eventRequest=0, gpsCenter=null, gpsMode=false, gpsPending=false, activeType="all";
   const cityCache=new Map(), citySelections=new Map();
   const dateFrom = document.getElementById('search-from');
@@ -315,13 +315,23 @@ if (motoList) {
   }
   dateFrom.addEventListener('input', updateDateRange);
   dateTo.addEventListener('input', updateDateRange);
+  function nearbyTripDistance(center, latitude, longitude) {
+    const rad = Math.PI / 180;
+    const arc = Math.sin((latitude - center.latitude) * rad / 2) ** 2
+      + Math.cos(center.latitude * rad) * Math.cos(latitude * rad)
+      * Math.sin((longitude - center.longitude) * rad / 2) ** 2;
+    return 12742 * Math.asin(Math.sqrt(Math.min(1, arc)));
+  }
   async function showEventType(type, useKeyword=false) {
     const request=++eventRequest; activeType=type;
     const list=document.getElementById('event-list'), status=document.getElementById('event-type-status'), moto=document.getElementById('motoristicke');
     if(!list||!status)return;
     const country=document.getElementById('search-country')?.value||'all';
     const where=document.getElementById('search-where')?.value.trim()||'';
-    const what=useKeyword?normalizeEvent(document.getElementById('search-what')?.value):'';
+    const keyword = useKeyword ? normalizeEvent(document.getElementById('search-what')?.value).trim() : '';
+    const isKrkonose = value => /^(?:(?:v|do) )?(?:krkonose|krkonosiach|krkonosich|krkonos|giant mountains|karkonosze|karkonoszach)$/.test(normalizeEvent(value));
+    const krkonose = !gpsMode && country !== 'sk' && (isKrkonose(where) || (!where && isKrkonose(keyword)));
+    const what = !where && krkonose ? '' : keyword;
     const when = dateFrom.value || dateTo.value;
     const until = dateTo.value || when;
     const radius=Number(document.getElementById('search-radius')?.value||50);
@@ -333,7 +343,9 @@ if (motoList) {
     let center=gpsMode?gpsCenter:null;
     if(gpsMode&&!center){status.textContent=gpsPending?eventText('Zisťujem aktuálnu polohu…'):eventText('Poloha nie je dostupná. Povoľ GPS a skús znova.');return;}
     let placeOptions=[], placeKey='';
-    if(where&&!gpsMode){
+    if (krkonose) {
+      center = { name: 'Špindlerův Mlýn', country_code: 'CZ', latitude: 50.725, longitude: 15.609 };
+    } else if(where&&!gpsMode){
       placeKey=country+'|'+normalizeEvent(where);
       try{
         if(cityCache.has(placeKey))placeOptions=cityCache.get(placeKey);
@@ -421,12 +433,7 @@ if (motoList) {
         .filter(([, name]) => country === 'all' || countryNames.has(name))
         .map(p => {
           if (!center) return {p, km: null};
-          const rad = Math.PI / 180;
-          const [, , latitude, longitude] = p;
-          const arc = Math.sin((latitude - center.latitude) * rad / 2) ** 2
-            + Math.cos(center.latitude * rad) * Math.cos(latitude * rad)
-            * Math.sin((longitude - center.longitude) * rad / 2) ** 2;
-          return {p, km: 12742 * Math.asin(Math.sqrt(Math.min(1, arc)))};
+          return {p, km: nearbyTripDistance(center, p[2], p[3])};
         })
         .filter(({p}) => !where || center || normalizeEvent(p[1]).includes(normalizeEvent(where)))
         .sort((a, b) => (a.km ?? 0) - (b.km ?? 0));
@@ -480,8 +487,7 @@ if (motoList) {
       if(center&&p.lat!=null&&p.lon!=null&&String(p.lat).trim()&&String(p.lon).trim()){
         const lat=Number(p.lat),lon=Number(p.lon),rad=Math.PI/180;
         if(Number.isFinite(lat)&&Number.isFinite(lon)&&Math.abs(lat)<=90&&Math.abs(lon)<=180){
-          const a=Math.sin((lat-center.latitude)*rad/2)**2+Math.cos(center.latitude*rad)*Math.cos(lat*rad)*Math.sin((lon-center.longitude)*rad/2)**2;
-          km=6371*2*Math.asin(Math.sqrt(Math.min(1,a)));
+          km = nearbyTripDistance(center, lat, lon);
         }
       }
       return {...p,km};
@@ -528,6 +534,35 @@ if (motoList) {
         shown+=30;if(shown<items.length)group.append(more);
       }
       const group=document.createElement('div');group.style.cssText='grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px';list.append(group);more.onclick=batch;batch();
+    }
+    if (center && !matches.some(p => Number.isFinite(p.km) && p.km <= radius)) {
+      const nearbyTrips = touristPoints
+        .filter(([, name]) => country === 'all' || (country === 'sk' ? localSlovakNames : czechNames).has(name))
+        .map(([, name, lat, lon]) => ({ name, km: nearbyTripDistance(center, lat, lon) }))
+        .filter(trip => trip.km <= radius && (!krkonose || trip.name !== center.name))
+        .sort((a, b) => a.km - b.km)
+        .slice(0, 3);
+      if (nearbyTrips.length) {
+        const panel = document.createElement('article');
+        panel.className = 'event-card';
+        panel.style.gridColumn = '1 / -1';
+        const title = document.createElement('h3');
+        title.textContent = eventText('Tipy na výlety do {radius} km', {radius});
+        const description = document.createElement('p');
+        description.textContent = eventText('V tomto okruhu sme nenašli podujatia pre zvolený výber. Pozri si výletné ciele v okolí.');
+        const items = document.createElement('ul');
+        const distance = new Intl.NumberFormat(document.documentElement.lang, {maximumFractionDigits: 1});
+        for (const {name, km} of nearbyTrips) {
+          const item = document.createElement('li');
+          const link = document.createElement('a');
+          link.textContent = name;
+          link.href = '/hladat.html?' + new URLSearchParams({lang: document.documentElement.lang, what: name});
+          item.append(link, ' · ' + eventText('približne {distance} km', {distance: distance.format(km)}));
+          items.append(item);
+        }
+        panel.append(title, description, items);
+        list.append(panel);
+      }
     }
     if(gpsMode){appendGroup(eventText('Do {radius} km', {radius}),matches);}
     else if(center){appendGroup(eventText('Do {radius} km', {radius}),matches.filter(p=>p.km!==null&&p.km<=radius));appendGroup(eventText('{radius}+ km – vzdialenejšie podujatia', {radius}),matches.filter(p=>p.km!==null&&p.km>radius));const unknown=matches.filter(p=>p.km===null&&normalizeEvent(p.mesto).includes(normalizeEvent(where)));if(unknown.length)appendGroup(eventText('V meste – vzdialenosť neznáma'),unknown);}
