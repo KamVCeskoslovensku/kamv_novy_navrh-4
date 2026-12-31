@@ -6,13 +6,13 @@
   padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
 }
 .brand img{display:block;width:68px;height:68px;object-fit:contain;border-radius:50%}
-.brand div{min-width:0;font-size:clamp(20px,5.4vw,25px);line-height:1.12;overflow-wrap:anywhere}
+.brand-name{min-width:0;font-size:clamp(20px,5.4vw,25px);line-height:1.12;overflow-wrap:anywhere}
 .brand small{margin-top:3px;font-size:12px;line-height:1.25}
 #app-language{min-height:44px;padding:6px;border:1px solid #d5e2d9;border-radius:10px;background:white;color:inherit;font:inherit}
 @media (max-width:360px){
   .brand{grid-template-columns:62px minmax(0,1fr) 68px;gap:7px;padding-inline:12px}
   .brand img{width:62px;height:62px}
-  .brand div{font-size:19px}
+  .brand-name{font-size:19px}
   #app-language{width:100%;padding-inline:4px}
 }
 section[aria-labelledby="app-community-title"]{padding-top:10px}
@@ -46,7 +46,10 @@ section[aria-labelledby="app-community-title"]{padding-top:10px}
   font-size:14px;
   line-height:1.2;
 }
-</style></head><body><header class="brand"><img src="01091BF3-01CF-4D4C-B5EC-2D9F0604F162.png" alt="Logo KamVČeskoslovensku"><div>KamV<wbr>Československu<small>Česko a Slovensko na jednom mieste</small></div><select id="app-language" aria-label="Jazyk"><option value="sk">🇸🇰 SK</option><option value="cs">🇨🇿 CZ</option><option value="en">🇬🇧 EN</option><option value="pl">🇵🇱 PL</option><option value="hu">🇭🇺 HU</option></select></header><main><div class="hero" role="img" aria-label="Západ slnka nad horami"></div><section aria-labelledby="app-community-title"><h2 id="app-community-title">Fotografia týždňa</h2><p>Vyber si schválenú fotografiu a daj jej svoj hlas.</p><div class="grid app-community-actions"><a href="./komunita.html#galeria-sekcia">⭐ Hlasovať</a><a href="./komunita.html#pridat">📸 Pridať fotky alebo video</a></div></section><section><h1>Kam dnes vyrazíme?</h1><div class="countries"><button data-country="sk" aria-pressed="true">🇸🇰 Slovensko</button><button data-country="cz" aria-pressed="false">🇨🇿 Česko</button></div><form id="search"><input id="query" aria-label="Čo hľadáte" placeholder="Nájdi výlet alebo podujatie…"><button class="gold">Hľadať na našom webe</button></form><label class="near-label" for="near-radius">Vzdialenosť podujatí</label><select id="near-radius"><option value="10" data-radius="10">Do 10 km</option><option value="25" data-radius="25">Do 25 km</option><option value="50" selected data-radius="50">Do 50 km</option><option value="100" data-radius="100">Do 100 km</option></select><button type="button" class="gold" id="near">📍 Akcie v mojom okolí</button><div id="near-panel" hidden><label class="near-label" for="near-kind">Druh podujatia</label><select id="near-kind"><option value="all">Všetky podujatia</option><option value="hudb|koncert|festival|music">Koncerty a festivaly</option><option value="kultur|divadl|vystav|theat">Kultúra a divadlo</option><option value="sport|beh|futbal">Šport</option><option value="moto|rally|automobil">Motoristické</option><option value="rodin|det|family">Rodinné a detské</option><option value="trh|jarmok|slavnost|market">Jarmoky a slávnosti</option><option value="gastro|jedlo|food">Gastronómia</option></select><p id="near-status" role="status" aria-live="polite"></p><div id="near-results"></div><a href="../hladat.html#hlavny-vyhladavac">Vyhľadať podľa mesta</a></div><div class="app-quick-links" aria-label="Podujatia a tipy na výlety">
+
+.brand-controls{display:grid;grid-template-columns:1fr;justify-items:end;gap:4px}
+.brand-controls .page-refresh{min-width:44px;min-height:44px;padding:4px 8px;font-size:22px;line-height:1}
+</style></head><body><header class="brand"><img src="01091BF3-01CF-4D4C-B5EC-2D9F0604F162.png" alt="Logo KamVČeskoslovensku"><div class="brand-name">KamV<wbr>Československu<small>Česko a Slovensko na jednom mieste</small></div><div class="brand-controls"><select id="app-language" aria-label="Jazyk"><option value="sk">🇸🇰 SK</option><option value="cs">🇨🇿 CZ</option><option value="en">🇬🇧 EN</option><option value="pl">🇵🇱 PL</option><option value="hu">🇭🇺 HU</option></select><button type="button" class="page-refresh" aria-label="Obnoviť stránku" onclick="location.reload()"><span aria-hidden="true">↻</span></button></div></header><main><div class="hero" role="img" aria-label="Západ slnka nad horami"></div><section aria-labelledby="app-community-title"><h2 id="app-community-title">Fotografia týždňa</h2><p>Vyber si schválenú fotografiu a daj jej svoj hlas.</p><div class="grid app-community-actions"><a href="./komunita.html#galeria-sekcia">⭐ Hlasovať</a><a href="./komunita.html#pridat">📸 Pridať fotky alebo video</a></div></section><section><h1>Kam dnes vyrazíme?</h1><div class="countries"><button data-country="sk" aria-pressed="true">🇸🇰 Slovensko</button><button data-country="cz" aria-pressed="false">🇨🇿 Česko</button></div><form id="search"><input id="query" aria-label="Čo hľadáte" placeholder="Nájdi výlet alebo podujatie…"><button class="gold">Hľadať na našom webe</button></form><label class="near-label" for="near-radius">Vzdialenosť podujatí</label><select id="near-radius"><option value="10" data-radius="10">Do 10 km</option><option value="25" data-radius="25">Do 25 km</option><option value="50" selected data-radius="50">Do 50 km</option><option value="100" data-radius="100">Do 100 km</option></select><button type="button" class="gold" id="near">📍 Akcie v mojom okolí</button><div id="near-panel" hidden><label class="near-label" for="near-kind">Druh podujatia</label><select id="near-kind"><option value="all">Všetky podujatia</option><option value="hudb|koncert|festival|music">Koncerty a festivaly</option><option value="kultur|divadl|vystav|theat">Kultúra a divadlo</option><option value="sport|beh|futbal">Šport</option><option value="moto|rally|automobil">Motoristické</option><option value="rodin|det|family">Rodinné a detské</option><option value="trh|jarmok|slavnost|market">Jarmoky a slávnosti</option><option value="gastro|jedlo|food">Gastronómia</option></select><p id="near-status" role="status" aria-live="polite"></p><div id="near-results"></div><a href="../hladat.html#hlavny-vyhladavac">Vyhľadať podľa mesta</a></div><div class="app-quick-links" aria-label="Podujatia a tipy na výlety">
   <a href="../hladat.html#podujatia">🎪 Najbližšie podujatia</a>
   <a href="../hladat.html#bezpecne-na-horach">🛟 Bezpečne na horách – Slovensko</a>
   <a href="../hladat.html#trasy-1">🥾 Trasy vo Vysokých Tatrách</a>
@@ -73,6 +76,7 @@ if (!appLocale) {
 if (!appLocales.includes(appLocale)) appLocale = 'sk';
 document.documentElement.lang = appLocale;
 const appLabels = [
+  ["Obnoviť stránku", "Obnovit stránku", "Refresh page", "Odśwież stronę", "Oldal frissítése"],
   ["Jazyk", "Jazyk", "Language", "Język", "Nyelv"],
   ["Česko a Slovensko na jednom mieste", "Česko a Slovensko na jednom místě", "Czechia and Slovakia in one place", "Czechy i Słowacja w jednym miejscu", "Csehország és Szlovákia egy helyen"],
   ["Fotografia týždňa", "Fotografie týdne", "Photo of the week", "Zdjęcie tygodnia", "A hét fotója"],
@@ -147,6 +151,7 @@ const appDictionary = new Map(appLabels.map(row => [row[0], row[appLocales.index
 const appText = text => appDictionary.get(text) ?? text;
 const appPicker = document.getElementById('app-language');
 appPicker.value = appLocale;
+document.querySelector('.page-refresh').setAttribute('aria-label', appText('Obnoviť stránku'));
 appPicker.setAttribute('aria-label', appText('Jazyk'));
 appPicker.onchange = () => {
   const url = new URL(location.href);
