@@ -131,10 +131,10 @@ document.getElementById('kamv-login-form').addEventListener('submit', async even
   <option value="100">📍 Okolie do 100 km</option>
   <option value="200">📍 Okolie do 200 km</option>
 </select>
-  <div style="display:flex;flex-direction:column;gap:8px;width:100%;min-width:0;grid-column:1/-1;">
-   <label for="search-when" id="datum-popis">📅 Ťuknite a vyberte dátum</label>   
-        <input type="date" style="position:static;width:100%;max-width:100%;min-width:0;" id="search-when" aria-label="Vyberte dátum" onchange="document.getElementById('datum-popis').style.display=this.value?'none':'block'">
-    </div>
+  <div class="search-dates">
+    <div><label for="search-from">Od dátumu</label><input type="date" id="search-from"></div>
+    <div><label for="search-to">Do dátumu</label><input type="date" id="search-to"></div>
+  </div>
      <div class="search-actions-qr">
        <div class="search-buttons">
         <button>Hľadať</button>
@@ -677,6 +677,10 @@ document.querySelectorAll('[data-language]').forEach(link => {
 
 const preklady = {
 pl: {
+  "Od dátumu": "Data od",
+  "Do dátumu": "Data do",
+  "Dátum do musí byť rovnaký alebo neskorší ako dátum od.": "Data końcowa musi być taka sama jak początkowa lub późniejsza.",
+
   "Správa fotiek a podujatí": "Zarządzaj zdjęciami i wydarzeniami",
   "Odosielam…": "Wysyłanie…",
   "Skontroluj svoju e-mailovú schránku.": "Sprawdź swoją skrzynkę e-mail.",
@@ -872,6 +876,10 @@ pl: {
   "📍 Akcie v mojom okolí (do 50 km)": "📍 Wydarzenia w pobliżu (do 50 km)"
 },
 hu: {
+  "Od dátumu": "Kezdő dátum",
+  "Do dátumu": "Záró dátum",
+  "Dátum do musí byť rovnaký alebo neskorší ako dátum od.": "A záró dátum nem lehet korábbi a kezdő dátumnál.",
+
   "Správa fotiek a podujatí": "Fotók és programok kezelése",
   "Odosielam…": "Küldés…",
   "Skontroluj svoju e-mailovú schránku.": "Ellenőrizd a postaládádat.",
@@ -1067,6 +1075,10 @@ hu: {
   "📍 Akcie v mojom okolí (do 50 km)": "📍 Események a közelemben (50 km-en belül)"
 },
 cs: {
+  "Od dátumu": "Od data",
+  "Do dátumu": "Do data",
+  "Dátum do musí byť rovnaký alebo neskorší ako dátum od.": "Koncové datum musí být stejné nebo pozdější než počáteční.",
+
   "Správa fotiek a podujatí": "Správa fotek a událostí",
   "Odosielam…": "Odesílám…",
   "Skontroluj svoju e-mailovú schránku.": "Zkontroluj svou e-mailovou schránku.",
@@ -1157,6 +1169,10 @@ cs: {
   'Česko a Slovensko na jednom mieste.': 'Česko a Slovensko na jednom místě.',
 },
   en: {
+  "Od dátumu": "From date",
+  "Do dátumu": "To date",
+  "Dátum do musí byť rovnaký alebo neskorší ako dátum od.": "The end date must be on or after the start date.",
+
   "Správa fotiek a podujatí": "Manage photos and events",
   "Odosielam…": "Sending…",
   "Skontroluj svoju e-mailovú schránku.": "Check your email inbox.",
