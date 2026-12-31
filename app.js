@@ -326,11 +326,14 @@ if (motoList) {
     const request=++eventRequest; activeType=type;
     const list=document.getElementById('event-list'), status=document.getElementById('event-type-status'), moto=document.getElementById('motoristicke');
     if(!list||!status)return;
-    const country=document.getElementById('search-country')?.value||'all';
-    const where=document.getElementById('search-where')?.value.trim()||'';
+    const countryField = document.getElementById('search-country');
+    const selectedCountry = countryField?.value || 'all';
+    const where = document.getElementById('search-where')?.value.trim() || '';
     const keyword = useKeyword ? normalizeEvent(document.getElementById('search-what')?.value).trim() : '';
-    const isKrkonose = value => /^(?:(?:v|do) )?(?:krkonose|krkonosiach|krkonosich|krkonos|giant mountains|karkonosze|karkonoszach)$/.test(normalizeEvent(value));
-    const krkonose = !gpsMode && country !== 'sk' && (isKrkonose(where) || (!where && isKrkonose(keyword)));
+    const place = normalizeEvent(where || keyword).trim().replace(/\s+/g, ' ');
+    const krkonose = !gpsMode && /^(?:(?:v|vo|do) )?(?:(?:ceske )?krkonos(?:e|iach|ich)?|giant mountains|karkonosz(?:e|ach))(?:\s*[,–-]\s*(?:cesko|ceska republika|cz|czechia|czech republic))?[.!?]?$/.test(place);
+    const country = krkonose && selectedCountry === 'sk' ? 'cz' : selectedCountry;
+    if (countryField && country !== selectedCountry) countryField.value = country;
     const what = !where && krkonose ? '' : keyword;
     const when = dateFrom.value || dateTo.value;
     const until = dateTo.value || when;
