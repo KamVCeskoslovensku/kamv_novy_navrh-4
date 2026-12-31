@@ -78,6 +78,8 @@ const eventTranslations = {
   "Foto z komunity KamV": ["Fotka z komunity KamV", "Photo from the KamV community", "Zdjęcie społeczności KamV", "Fotó a KamV közösségéből"],
   "Overiť otváracie hodiny": ["Ověřit otevírací dobu", "Check opening hours", "Sprawdź godziny otwarcia", "Nyitvatartás ellenőrzése"],
   "Zavolať na hrad": ["Zavolat na hrad", "Call the castle", "Zadzwoń do zamku", "A vár felhívása"],
+  "Tipy na výlety do {radius} km": ["Tipy na výlety do {radius} km", "Places to visit within {radius} km", "Pomysły na wycieczki w promieniu {radius} km", "Kirándulási ötletek {radius} km-en belül"],
+  "V tomto okruhu sme nenašli podujatia pre zvolený výber. Pozri si výletné ciele v okolí.": ["V tomto okruhu jsme nenašli akce pro zvolený výběr. Podívej se na cíle výletů v okolí.", "No events match your filters within this radius. Explore nearby places to visit.", "W tym promieniu nie znaleźliśmy wydarzeń pasujących do filtrów. Zobacz pobliskie miejsca na wycieczkę.", "Ebben a körzetben nem találtunk a szűrőknek megfelelő programot. Nézd meg a közeli kirándulóhelyeket."],
 };
 function eventText(message, values = {}) {
   const index = ['cs', 'en', 'pl', 'hu'].indexOf(document.documentElement.lang);
