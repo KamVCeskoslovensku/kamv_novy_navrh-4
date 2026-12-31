@@ -305,6 +305,16 @@ if (motoList) {
   const czechNames=new Set(['Pustevny','Macocha','Karlštejn','Zoo Praha','Lednice','Hluboká nad Vltavou','Lednický zámok','Hrad Bouzov','Adršpašské skaly','Prachovské skály','Sněžka','Praděd','Lysá hora','Radhošť','Ještěd','Klínovec','Velký Javorník','Říp','Milešovka','Třeboň','Lipno nad Vltavou']);
   let eventRequest=0, gpsCenter=null, gpsMode=false, gpsPending=false, activeType="all";
   const cityCache=new Map(), citySelections=new Map();
+  const dateFrom = document.getElementById('search-from');
+  const dateTo = document.getElementById('search-to');
+  function updateDateRange() {
+    dateTo.min = dateFrom.value;
+    dateTo.setCustomValidity(dateTo.validity.rangeUnderflow
+      ? translatePageText('Dátum do musí byť rovnaký alebo neskorší ako dátum od.')
+      : '');
+  }
+  dateFrom.addEventListener('input', updateDateRange);
+  dateTo.addEventListener('input', updateDateRange);
   async function showEventType(type, useKeyword=false) {
     const request=++eventRequest; activeType=type;
     const list=document.getElementById('event-list'), status=document.getElementById('event-type-status'), moto=document.getElementById('motoristicke');
@@ -312,7 +322,8 @@ if (motoList) {
     const country=document.getElementById('search-country')?.value||'all';
     const where=document.getElementById('search-where')?.value.trim()||'';
     const what=useKeyword?normalizeEvent(document.getElementById('search-what')?.value):'';
-    const when=document.getElementById('search-when')?.value||'';
+    const when = dateFrom.value || dateTo.value;
+    const until = dateTo.value || when;
     const radius=Number(document.getElementById('search-radius')?.value||50);
     typeButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.eventType===type)));
     if(moto)moto.hidden=type!=='moto'||country!=='all'||!!where||gpsMode;
@@ -464,7 +475,7 @@ if (motoList) {
       }
       return namedPlaces.length && places.length === 1 && !center && !when ? firstTitle : status;
     }
-    let matches=podujatia.filter(p=>p.datum&&Number.isFinite(Date.parse(p.datum))&&(country==='all'||(country==='sk'?['Pútač.sk','Regionálny kalendár','Jasná'].includes(p.zdroj):['GoToBrno','GoToBrno.cz','Visit Ostrava'].includes(p.zdroj)))&&(type==='all'||(patterns[type]?.test(normalizeEvent(p.kategoria+' '+p.nazov)) && (type!=='fair'||!(/\b(?:kino|film\w*|divadl\w*|prednask\w*|sport\w*)\b/.test(normalizeEvent(p.kategoria)) && !patterns.fair.test(normalizeEvent(p.nazov))))))&&(!what||normalizeEvent([p.nazov,p.kategoria,p.popis].join(' ')).includes(what))&&(!when||(String(p.datum).slice(0,10)<=when&&String(p.koniec||p.datum).slice(0,10)>=when))).map(p=>{
+    let matches=podujatia.filter(p=>p.datum&&Number.isFinite(Date.parse(p.datum))&&(country==='all'||(country==='sk'?['Pútač.sk','Regionálny kalendár','Jasná'].includes(p.zdroj):['GoToBrno','GoToBrno.cz','Visit Ostrava'].includes(p.zdroj)))&&(type==='all'||(patterns[type]?.test(normalizeEvent(p.kategoria+' '+p.nazov)) && (type!=='fair'||!(/\b(?:kino|film\w*|divadl\w*|prednask\w*|sport\w*)\b/.test(normalizeEvent(p.kategoria)) && !patterns.fair.test(normalizeEvent(p.nazov))))))&&(!what||normalizeEvent([p.nazov,p.kategoria,p.popis].join(' ')).includes(what))&&(!when||(String(p.datum).slice(0,10)<=until&&String(p.koniec||p.datum).slice(0,10)>=when))).map(p=>{
       let km=null;
       if(center&&p.lat!=null&&p.lon!=null&&String(p.lat).trim()&&String(p.lon).trim()){
         const lat=Number(p.lat),lon=Number(p.lon),rad=Math.PI/180;
@@ -525,6 +536,8 @@ if (motoList) {
   }
 
   async function searchAndFocus() {
+    updateDateRange();
+    if (!dateTo.reportValidity()) return;
     gpsMode = false;
     gpsCenter = null;
     const pending = showEventType('all', true);
