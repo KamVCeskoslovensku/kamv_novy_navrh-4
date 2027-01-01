@@ -332,8 +332,25 @@ const cpmPodujatia2027 = [
   terminStatus: uncertain ? 'Nepotvrdený termín' : 'Predbežný termín',
 }));
 
+const rundaanVeterany2027 = 'https://rundaan.com/calendar-2027/slovakia/sk/';
+const veteranskePodujatia2027 = [
+  ["2027-01-28", "2027-01-31", "500 km Winter Edition", "Poprad", "500-km-winter-edition", "Potvrdený termín"],
+  ["2027-07-01", "2027-07-04", "Tatranský Oldtimer", "Poprad", "tatransky-oldtimer", "Očakávaný termín"],
+  ["2027-07-17", "2027-07-18", "Pezinská Baba Hill Climb", "Pezinok", "pezinska-baba-hill-climb", "Očakávaný termín"],
+  ["2027-07-29", "2027-08-01", "Retro Show Vígľaš", "Vígľaš", "retro-show-viglas", "Očakávaný termín"],
+  ["2027-08-06", "2027-08-08", "Histo Cup Slovakia Ring", "Orechová Potôň", "histo-cup-slovakiaring", "Potvrdený termín"],
+  [null, null, "500 km slovenských", "", "500-km-slovenskych", "Termín bude oznámený"],
+  [null, null, "Piešťanské Zlaté Stuhy Concours d’Élégance", "Piešťany", "piestanske-zlate-stuhy-concours-delegance", "Termín bude oznámený"],
+].map(([datum, koniec, nazov, mesto, slug, terminStatus]) => ({
+  datum, koniec, nazov, mesto, terminStatus,
+  krajina: 'SK',
+  kategoria: 'Motorizmus – veterány',
+  zdroj: 'RUNDAAN',
+  url: rundaanVeterany2027 + '#e-' + slug,
+}));
+
 const existingEventKeys = new Set(podujatia.map(event => normalizeEvent(event.nazov) + '|' + String(event.datum).slice(0, 10)));
-for (const event of [...motoPodujatia2027, ...cpmPodujatia2027]) {
+for (const event of [...motoPodujatia2027, ...cpmPodujatia2027, ...veteranskePodujatia2027.filter(event => event.datum)]) {
   if (!existingEventKeys.has(normalizeEvent(event.nazov) + '|' + event.datum)) podujatia.push(event);
 }
 const buducePodujatia = podujatia.filter(p => p.datum && String(p.koniec||p.datum).slice(0,10) >= dnes);
@@ -354,6 +371,7 @@ if (motoList) {
   const vsetkyMoto = [
     ...motoAkcie.filter(p => p.datum),
     ...aktualneSmfPodujatia,
+    ...veteranskePodujatia2027.filter(event => !event.datum),
     ...motoristickePodujatia
   ];
 
@@ -363,7 +381,7 @@ if (motoList) {
 
   const formatDate = date => new Date(date).toLocaleDateString(document.documentElement.lang || 'sk', {timeZone: 'UTC'});
   const dates = event => {
-    if (!event.datum) return eventText('Kalendár podujatí');
+    if (!event.datum) return eventText(event.terminStatus || 'Kalendár podujatí');
     const start = formatDate(event.datum);
     return event.koniec && event.koniec !== event.datum ? start + ' – ' + formatDate(event.koniec) : start;
   };
@@ -376,7 +394,11 @@ if (motoList) {
     const schedule = document.createElement('p');
     schedule.textContent = '📅 ' + dates(event) + (event.mesto ? ' 📍 ' + event.mesto : '');
     const source = document.createElement('p');
-    source.textContent = ['🏍️ ' + (event.zdroj || 'SMF – Slovenská motocyklová federácia'), event.terminStatus && eventText(event.terminStatus)].filter(Boolean).join(' · ');
+    const isVeteranEvent = event.kategoria === 'Motorizmus – veterány';
+    source.textContent = [
+      (isVeteranEvent ? '🚗 ' + eventText(event.kategoria) + ' · ' : '🏍️ ') + (event.zdroj || 'SMF – Slovenská motocyklová federácia'),
+      event.datum && event.terminStatus && eventText(event.terminStatus),
+    ].filter(Boolean).join(' · ');
     card.append(title, schedule, source);
     if (/^https?:[/][/]/i.test(event.url || '')) {
       const link = document.createElement('a');
