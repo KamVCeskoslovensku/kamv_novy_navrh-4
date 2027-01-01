@@ -1,4 +1,6 @@
 const eventTranslations = {
+  "Slovensko": ["Slovensko", "Slovakia", "Słowacja", "Szlovákia"],
+  "Česko": ["Česko", "Czechia", "Czechy", "Csehország"],
   "Ilustračná grafika": ["Ilustrační grafika", "Illustration", "Grafika ilustracyjna", "Illusztráció"],
   "Podrobnosti →": ["Podrobnosti →", "Details →", "Szczegóły →", "Részletek →"],
   "Podujatie": ["Akce", "Event", "Wydarzenie", "Program"],
@@ -91,4 +93,24 @@ function eventText(message, values = {}) {
   const index = ['cs', 'en', 'pl', 'hu'].indexOf(document.documentElement.lang);
   const translated = eventTranslations[message]?.[index] ?? message;
   return translated.replace(/\{(\w+)\}/g, (token, key) => values[key] ?? token);
+}
+
+const eventSourceCountries = new Map([
+  ['Pútač.sk', 'SK'],
+  ['Regionálny kalendár', 'SK'],
+  ['Jasná', 'SK'],
+  ['GoToBrno', 'CZ'],
+  ['GoToBrno.cz', 'CZ'],
+  ['Visit Ostrava', 'CZ'],
+]);
+
+function eventCountryCode(event) {
+  return event.krajina || eventSourceCountries.get(event.zdroj);
+}
+
+function eventCountryLabel(event) {
+  const country = eventCountryCode(event);
+  if (country === 'SK') return '🇸🇰 ' + eventText('Slovensko');
+  if (country === 'CZ') return '🇨🇿 ' + eventText('Česko');
+  return '';
 }
