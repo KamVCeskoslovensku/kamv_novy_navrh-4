@@ -59,12 +59,14 @@ motoristickePodujatia.push({
   nazov: '🏁 Kalendár motoristických podujatí ČR – ročník 2026',
   kategoria: 'Motorizmus',
   url: MOTORSPORT_ZDROJ,
+  krajina: 'CZ',
   zdroj: 'Autoklub ČR'
 });
 motoristickePodujatia.push({
   nazov: '🇸🇰 Kalendár motocyklových podujatí SMF – ročník 2026',
   kategoria: 'Motorizmus',
   url: 'https://www.smf.sk/kalendare-podujati-smf/',
+  krajina: 'SK',
   zdroj: 'Slovenská motocyklová federácia'
 });
 
@@ -125,7 +127,9 @@ const motoPodujatia2027 = [
   krajina: 'SK',
 }));
 // Archív motocyklových podujatí SMF 2026
-const aktualneSmfPodujatia = smfPodujatia.filter(p => p.datum && new Date(p.datum) >= new Date());
+const aktualneSmfPodujatia = smfPodujatia
+  .filter(p => p.datum && new Date(p.datum) >= new Date())
+  .map(p => ({ ...p, krajina: p.mesto.endsWith(', ČR') ? 'CZ' : p.mesto.endsWith(', Maďarsko') ? 'HU' : 'SK' }));
 function addOravaCastleContact(container) {
   const hours = document.createElement('a');
   hours.href = 'https://www.oravskemuzeum.sk/expozicie/oravsky-hrad/otvaracie-hodiny/';
@@ -392,7 +396,7 @@ if (motoList) {
     const title = document.createElement('h3');
     title.textContent = event.nazov;
     const schedule = document.createElement('p');
-    schedule.textContent = '📅 ' + dates(event) + (event.mesto ? ' 📍 ' + event.mesto : '');
+    schedule.textContent = ['📅 ' + dates(event), event.mesto && '📍 ' + event.mesto, eventCountryLabel(event)].filter(Boolean).join(' · ');
     const source = document.createElement('p');
     const isVeteranEvent = event.kategoria === 'Motorizmus – veterány';
     source.textContent = [
@@ -599,7 +603,7 @@ if (motoList) {
       }
       return namedPlaces.length && places.length === 1 && !center && !when ? firstTitle : status;
     }
-    let matches=podujatia.filter(p=>p.datum&&Number.isFinite(Date.parse(p.datum))&&(country==='all'||(country==='sk'?(p.krajina === 'SK' || ['Pútač.sk','Regionálny kalendár','Jasná'].includes(p.zdroj)):(p.krajina === 'CZ' || ['GoToBrno','GoToBrno.cz','Visit Ostrava'].includes(p.zdroj))))&&(type==='all'||(patterns[type]?.test(normalizeEvent(p.kategoria+' '+p.nazov)) && (type!=='fair'||!(/\b(?:kino|film\w*|divadl\w*|prednask\w*|sport\w*)\b/.test(normalizeEvent(p.kategoria)) && !patterns.fair.test(normalizeEvent(p.nazov))))))&&(!what||normalizeEvent([p.nazov,p.kategoria,p.popis].join(' ')).includes(what))&&(!when||(String(p.datum).slice(0,10)<=until&&String(p.koniec||p.datum).slice(0,10)>=when))).map(p=>{
+    let matches=podujatia.filter(p=>p.datum&&Number.isFinite(Date.parse(p.datum))&&(country==='all'||eventCountryCode(p)?.toLowerCase()===country)&&(type==='all'||(patterns[type]?.test(normalizeEvent(p.kategoria+' '+p.nazov)) && (type!=='fair'||!(/\b(?:kino|film\w*|divadl\w*|prednask\w*|sport\w*)\b/.test(normalizeEvent(p.kategoria)) && !patterns.fair.test(normalizeEvent(p.nazov))))))&&(!what||normalizeEvent([p.nazov,p.kategoria,p.popis].join(' ')).includes(what))&&(!when||(String(p.datum).slice(0,10)<=until&&String(p.koniec||p.datum).slice(0,10)>=when))).map(p=>{
       let km=null;
       if(center&&p.lat!=null&&p.lon!=null&&String(p.lat).trim()&&String(p.lon).trim()){
         const lat=Number(p.lat),lon=Number(p.lon),rad=Math.PI/180;
@@ -652,7 +656,7 @@ if (motoList) {
           const dates = end > start && Number.isFinite(Date.parse(end))
             ? date + ' – ' + new Date(end).toLocaleDateString(document.documentElement.lang || 'sk', dateOptions)
             : date;
-          info.textContent=[dates,p.mesto,p.km===null?'':new Intl.NumberFormat(document.documentElement.lang, {minimumFractionDigits: 1, maximumFractionDigits: 1}).format(p.km)+' km',eventText(p.kategoria),p.terminStatus && eventText(p.terminStatus)].filter(Boolean).join(' • ');card.append(info);
+          info.textContent=[dates,p.mesto,eventCountryLabel(p),p.km===null?'':new Intl.NumberFormat(document.documentElement.lang, {minimumFractionDigits: 1, maximumFractionDigits: 1}).format(p.km)+' km',eventText(p.kategoria),p.terminStatus && eventText(p.terminStatus)].filter(Boolean).join(' • ');card.append(info);
           try{const u=new URL(p.url);if(['https:','http:'].includes(u.protocol)){const a=document.createElement('a');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=eventText('Podrobnosti →');card.append(a);}}catch{}
           group.append(card);
         }
