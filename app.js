@@ -83,6 +83,7 @@ const smfPodujatia = [
   { datum: '2026-10-24', nazov: 'MM SR – enduro', mesto: 'Szandaváralja, Maďarsko' }
 ];
 const revvniMoto2027 = "https://revvni.com/blog/motozrazy-2027";
+const smfCpm2027 = 'https://www.smf.sk/predbezny-terminovy-kalendar-cpm-v-na-slovensku-a-v-ceskej-republike/';
 const motoPodujatia2027 = [
   ["2027-02-06", "2027-02-07", "11. Stretko ľadových medveďov", "Brezno, trať BMT Lúčky", "https://www.motoride.sk/akcia/11578/11-stretko-ladovych-medvedov-2027.html"],
   ["2027-03-11", "2027-03-14", "Motocykel Auto Motor Caravan Show 2027", "Incheba Expo Bratislava", "https://revvni.com/blog/motozrazy-2027"],
@@ -111,7 +112,6 @@ const motoPodujatia2027 = [
   ["2027-08-07", "2027-08-08", "Country cross In memoriam J. a J. Haviara", "Domaniža", "https://www.smf.sk/predbezny-kalendar-endura-a-country-crossu-smf-2027/"],
   ["2027-08-19", "2027-08-21", "Zraz motorkárov Zemplínska Šírava 2027", "Vinné, Slnečný Lúč", "https://revvni.com/blog/motozrazy-2027"],
   ["2027-08-25", "2027-08-29", "FIM Enduro Vintage Trophy", "Považská Bystrica, Sverepec", "https://www.smf.sk/predbezny-kalendar-endura-a-country-crossu-smf-2027/"],
-  ["2027-08-27", "2027-08-29", "European Series Road Racing, finále", "Trenčín, letisko", "https://revvni.com/blog/motozrazy-2027"],
   ["2027-08-29", "2027-08-29", "Plochá dráha – 63. Zlatá prilba SNP", "Žarnovica", "https://www.smf.sk/kompletny-kalendar-zarnovickych-pretekov-2027/"],
   ["2027-09-05", "2027-09-05", "Motokros – Slovenský pohár – Žaškov", "Žaškov", "https://www.smf.sk/predbezny-kalendar-mx-podujati-smf-2027/"],
   ["2027-09-11", "2027-09-12", "Motokros európskych národov (MXoEN)", "Veľké Uherce, MX Vinohrad", "https://revvni.com/blog/motozrazy-2027"],
@@ -302,8 +302,38 @@ for (const event of jasnaEvents) {
     podujatia.push(event);
   }
 }
+const cpmPodujatia2027 = [
+  ["2027-04-16", "2027-04-18", "Jarná cena Brna", "Brno", "CZ"],
+  ["2027-05-01", "2027-05-02", "Cestné preteky motocyklov – Staré Město", "Staré Město", "CZ", true],
+  ["2027-05-08", "2027-05-09", "Jazda pravidelnosti – Hričov", "Hričov", "SK"],
+  ["2027-05-22", "2027-05-23", "300 zatáček Gustava Havla", "Hořice", "CZ"],
+  ["2027-05-22", "2027-05-23", "Alpe Adria – Brno", "Brno", "CZ"],
+  ["2027-05-28", "2027-05-30", "Cestné preteky motocyklov – Trenčín", "Letisko Trenčín", "SK", true],
+  ["2027-05-28", "2027-05-30", "IDM – Brno", "Brno", "CZ"],
+  ["2027-06-04", "2027-06-06", "WorldSBK – Most", "Most", "CZ"],
+  ["2027-06-12", "2027-06-13", "Cestné preteky motocyklov – Jičín", "Jičín", "CZ"],
+  ["2027-06-18", "2027-06-20", "Majstrovstvá sveta MotoJunior – Brno", "Brno", "CZ"],
+  ["2027-06-25", "2027-06-27", "IDM – Most", "Most", "CZ"],
+  ["2027-07-02", "2027-07-04", "Cena Slovenska – Slovakia Ring", "Slovakia Ring", "SK"],
+  ["2027-07-09", "2027-07-11", "Česká Tourist Trophy a IRRC", "Hořice", "CZ"],
+  ["2027-07-09", "2027-07-11", "Alpe Adria – Most", "Most", "CZ"],
+  ["2027-07-16", "2027-07-18", "MotoGP – Brno", "Brno", "CZ"],
+  ["2027-07-24", "2027-07-25", "Cestné preteky motocyklov – Kopčany", "Kopčany", "SK"],
+  ["2027-07-31", "2027-08-01", "Cestné preteky motocyklov – Nepomuk", "Nepomuk", "CZ"],
+  ["2027-08-27", "2027-08-29", "European Series Road Racing, finále", "Trenčín, letisko", "SK"],
+  ["2027-09-03", "2027-09-05", "Alpe Adria – Slovakia Ring", "Slovakia Ring", "SK"],
+  ["2027-09-04", "2027-09-05", "Cestné preteky motocyklov – Dymokury", "Dymokury", "CZ"],
+  ["2027-09-11", "2027-09-12", "Cestné preteky motocyklov – Branná", "Branná", "CZ"],
+].map(([datum, koniec, nazov, mesto, krajina, uncertain]) => ({
+  datum, koniec, nazov, mesto, krajina,
+  kategoria: 'Motorizmus',
+  zdroj: 'SMF',
+  url: smfCpm2027,
+  terminStatus: uncertain ? 'Nepotvrdený termín' : 'Predbežný termín',
+}));
+
 const existingEventKeys = new Set(podujatia.map(event => normalizeEvent(event.nazov) + '|' + String(event.datum).slice(0, 10)));
-for (const event of motoPodujatia2027) {
+for (const event of [...motoPodujatia2027, ...cpmPodujatia2027]) {
   if (!existingEventKeys.has(normalizeEvent(event.nazov) + '|' + event.datum)) podujatia.push(event);
 }
 const buducePodujatia = podujatia.filter(p => p.datum && String(p.koniec||p.datum).slice(0,10) >= dnes);
@@ -346,7 +376,7 @@ if (motoList) {
     const schedule = document.createElement('p');
     schedule.textContent = '📅 ' + dates(event) + (event.mesto ? ' 📍 ' + event.mesto : '');
     const source = document.createElement('p');
-    source.textContent = '🏍️ ' + (event.zdroj || 'SMF – Slovenská motocyklová federácia');
+    source.textContent = ['🏍️ ' + (event.zdroj || 'SMF – Slovenská motocyklová federácia'), event.terminStatus && eventText(event.terminStatus)].filter(Boolean).join(' · ');
     card.append(title, schedule, source);
     if (/^https?:[/][/]/i.test(event.url || '')) {
       const link = document.createElement('a');
@@ -547,7 +577,7 @@ if (motoList) {
       }
       return namedPlaces.length && places.length === 1 && !center && !when ? firstTitle : status;
     }
-    let matches=podujatia.filter(p=>p.datum&&Number.isFinite(Date.parse(p.datum))&&(country==='all'||(country==='sk'?(p.krajina === 'SK' || ['Pútač.sk','Regionálny kalendár','Jasná'].includes(p.zdroj)):['GoToBrno','GoToBrno.cz','Visit Ostrava'].includes(p.zdroj)))&&(type==='all'||(patterns[type]?.test(normalizeEvent(p.kategoria+' '+p.nazov)) && (type!=='fair'||!(/\b(?:kino|film\w*|divadl\w*|prednask\w*|sport\w*)\b/.test(normalizeEvent(p.kategoria)) && !patterns.fair.test(normalizeEvent(p.nazov))))))&&(!what||normalizeEvent([p.nazov,p.kategoria,p.popis].join(' ')).includes(what))&&(!when||(String(p.datum).slice(0,10)<=until&&String(p.koniec||p.datum).slice(0,10)>=when))).map(p=>{
+    let matches=podujatia.filter(p=>p.datum&&Number.isFinite(Date.parse(p.datum))&&(country==='all'||(country==='sk'?(p.krajina === 'SK' || ['Pútač.sk','Regionálny kalendár','Jasná'].includes(p.zdroj)):(p.krajina === 'CZ' || ['GoToBrno','GoToBrno.cz','Visit Ostrava'].includes(p.zdroj))))&&(type==='all'||(patterns[type]?.test(normalizeEvent(p.kategoria+' '+p.nazov)) && (type!=='fair'||!(/\b(?:kino|film\w*|divadl\w*|prednask\w*|sport\w*)\b/.test(normalizeEvent(p.kategoria)) && !patterns.fair.test(normalizeEvent(p.nazov))))))&&(!what||normalizeEvent([p.nazov,p.kategoria,p.popis].join(' ')).includes(what))&&(!when||(String(p.datum).slice(0,10)<=until&&String(p.koniec||p.datum).slice(0,10)>=when))).map(p=>{
       let km=null;
       if(center&&p.lat!=null&&p.lon!=null&&String(p.lat).trim()&&String(p.lon).trim()){
         const lat=Number(p.lat),lon=Number(p.lon),rad=Math.PI/180;
@@ -592,7 +622,7 @@ if (motoList) {
           const dates = end > start && Number.isFinite(Date.parse(end))
             ? date + ' – ' + new Date(end).toLocaleDateString(document.documentElement.lang || 'sk', dateOptions)
             : date;
-          info.textContent=[dates,p.mesto,p.km===null?'':new Intl.NumberFormat(document.documentElement.lang, {minimumFractionDigits: 1, maximumFractionDigits: 1}).format(p.km)+' km',eventText(p.kategoria)].filter(Boolean).join(' • ');card.append(info);
+          info.textContent=[dates,p.mesto,p.km===null?'':new Intl.NumberFormat(document.documentElement.lang, {minimumFractionDigits: 1, maximumFractionDigits: 1}).format(p.km)+' km',eventText(p.kategoria),p.terminStatus && eventText(p.terminStatus)].filter(Boolean).join(' • ');card.append(info);
           try{const u=new URL(p.url);if(['https:','http:'].includes(u.protocol)){const a=document.createElement('a');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=eventText('Podrobnosti →');card.append(a);}}catch{}
           group.append(card);
         }

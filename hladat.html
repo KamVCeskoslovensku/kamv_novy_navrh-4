@@ -202,16 +202,17 @@ document.getElementById('kamv-login-form').addEventListener('submit', async even
 </section>
 <section id="motoristicke" class="content-section" hidden>
   <h2>🏍️ Motoristické podujatia</h2>
-  <p data-localize>Kalendár motoakcií na Slovensku 2027</p>
+  <p data-localize>Kalendár motoakcií 2027 – Slovensko a Česko</p>
   <p data-localize>Termíny sa môžu meniť. Pred cestou si ich over u organizátora.</p>
   <p><a id="moto-calendar-source" target="_blank" rel="noopener noreferrer">Zdroj kalendára 2027 – Revvni</a></p>
+  <p><a href="https://www.smf.sk/predbezny-terminovy-kalendar-cpm-v-na-slovensku-a-v-ceskej-republike/" target="_blank" rel="noopener noreferrer">SMF – CPM 2027</a></p>
   <div id="moto-list"></div>
 </section>
 <section class="content-section" id="komunita"><h2>📸 Česko a Slovensko vašimi očami</h2><p>Fotografie, videá a zážitky našej turistickej komunity.</p><a href="komunita.html" data-community-link style="display:inline-block;background:#176348;color:white;padding:12px 18px;border-radius:12px;text-decoration:none">Objaviť komunitu a pridať zážitok →</a></section>
 <section id="moto" class="content-section">
   <details id="moto-panel"><summary class="moto-toggle"><span aria-hidden="true">🏍️</span><span><span data-localize>Mototuristika Česko &amp; Slovensko</span><small>Otvoriť alebo skryť mototrasy</small></span></summary><div class="moto-content">
   <p>Objavuj najkrajšie mototrasy, serpentíny, hrady a zastávky pre motorkárov.</p>
-  <p><a href="#motoristicke">Kalendár motoakcií na Slovensku 2027</a></p>
+  <p><a href="#motoristicke">Kalendár motoakcií 2027 – Slovensko a Česko</a></p>
   <button id="pridat-mototrasu" type="button" style="padding:14px;margin:15px 0;border-radius:12px;">
   ➕ Pridať vlastnú mototrasu
 </button>
@@ -658,7 +659,7 @@ document.getElementById('kamv-login-form').addEventListener('submit', async even
 <script src="/jasna-events.js"></script>
 <script src="event-translations.js"></script>
 <script src="trip-destinations.js?v=krkonose-place-variants"></script>
-<script src="app.js?v=moto-calendar-2027"></script>
+<script src="app.js?v=smf-cpm-2027"></script>
 <script src="eva.js"></script>
   <script>
 const paramsLanguage = new URLSearchParams(location.search).get('lang');
@@ -683,7 +684,7 @@ document.querySelectorAll('[data-language]').forEach(link => {
 
 const preklady = {
 pl: {
-  "Kalendár motoakcií na Slovensku 2027": "Kalendarz wydarzeń motocyklowych na Słowacji 2027",
+  "Kalendár motoakcií 2027 – Slovensko a Česko": "Wydarzenia motocyklowe 2027 – Słowacja i Czechy",
   "Termíny sa môžu meniť. Pred cestou si ich over u organizátora.": "Terminy mogą się zmienić. Przed wyjazdem sprawdź je u organizatora.",
   "Zdroj kalendára 2027 – Revvni": "Źródło kalendarza 2027 – Revvni",
 
@@ -887,7 +888,7 @@ pl: {
   "📍 Akcie v mojom okolí (do 50 km)": "📍 Wydarzenia w pobliżu (do 50 km)"
 },
 hu: {
-  "Kalendár motoakcií na Slovensku 2027": "Szlovákiai motoros rendezvények 2027-ben",
+  "Kalendár motoakcií 2027 – Slovensko a Česko": "Motoros rendezvények 2027 – Szlovákia és Csehország",
   "Termíny sa môžu meniť. Pred cestou si ich over u organizátora.": "Az időpontok változhatnak. Indulás előtt ellenőrizd őket a szervezőnél.",
   "Zdroj kalendára 2027 – Revvni": "A 2027-es naptár forrása – Revvni",
 
@@ -1091,7 +1092,7 @@ hu: {
   "📍 Akcie v mojom okolí (do 50 km)": "📍 Események a közelemben (50 km-en belül)"
 },
 cs: {
-  "Kalendár motoakcií na Slovensku 2027": "Kalendář motoakcí na Slovensku 2027",
+  "Kalendár motoakcií 2027 – Slovensko a Česko": "Kalendář motoakcí 2027 – Slovensko a Česko",
   "Termíny sa môžu meniť. Pred cestou si ich over u organizátora.": "Termíny se mohou změnit. Před cestou si je ověř u pořadatele.",
   "Zdroj kalendára 2027 – Revvni": "Zdroj kalendáře 2027 – Revvni",
 
@@ -1190,7 +1191,7 @@ cs: {
   'Česko a Slovensko na jednom mieste.': 'Česko a Slovensko na jednom místě.',
 },
   en: {
-  "Kalendár motoakcií na Slovensku 2027": "Motorcycle events in Slovakia in 2027",
+  "Kalendár motoakcií 2027 – Slovensko a Česko": "2027 motorcycle events – Slovakia and Czechia",
   "Termíny sa môžu meniť. Pred cestou si ich over u organizátora.": "Dates may change. Check with the organizer before traveling.",
   "Zdroj kalendára 2027 – Revvni": "2027 calendar source – Revvni",
 
