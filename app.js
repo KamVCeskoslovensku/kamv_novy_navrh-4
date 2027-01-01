@@ -82,10 +82,48 @@ const smfPodujatia = [
   { datum: '2026-09-12', nazov: 'MM SR – skrátené enduro', mesto: 'Duchonka' },
   { datum: '2026-10-24', nazov: 'MM SR – enduro', mesto: 'Szandaváralja, Maďarsko' }
 ];
-const noveMotoPodujatia = [];
-// Podujatia SMF – konkrétne termíny
-// Kalendár 2026 je už ukončený.
-// Nové podujatia pridáme po zverejnení kalendára 2027.
+const revvniMoto2027 = "https://revvni.com/blog/motozrazy-2027";
+const motoPodujatia2027 = [
+  ["2027-02-06", "2027-02-07", "11. Stretko ľadových medveďov", "Brezno, trať BMT Lúčky", "https://www.motoride.sk/akcia/11578/11-stretko-ladovych-medvedov-2027.html"],
+  ["2027-03-11", "2027-03-14", "Motocykel Auto Motor Caravan Show 2027", "Incheba Expo Bratislava", "https://revvni.com/blog/motozrazy-2027"],
+  ["2027-03-28", "2027-03-28", "Motokros – Slovenský pohár – Levoča", "Levoča", "https://www.smf.sk/predbezny-kalendar-mx-podujati-smf-2027/"],
+  ["2027-04-03", "2027-04-04", "Country cross, MM SR", "Lisková", "https://www.smf.sk/predbezny-kalendar-endura-a-country-crossu-smf-2027/"],
+  ["2027-04-04", "2027-04-04", "Motokros – MM SR – Veľké Uherce", "Veľké Uherce", "https://www.smf.sk/predbezny-kalendar-mx-podujati-smf-2027/"],
+  ["2027-04-18", "2027-04-18", "Motokros – Slovenský pohár – Šenkvice", "Šenkvice", "https://www.smf.sk/predbezny-kalendar-mx-podujati-smf-2027/"],
+  ["2027-04-24", "2027-04-25", "Country cross, MM SR", "Skýcov", "https://www.smf.sk/predbezny-kalendar-endura-a-country-crossu-smf-2027/"],
+  ["2027-04-25", "2027-04-25", "Motokros – MM SR – Gbely", "Gbely", "https://www.smf.sk/predbezny-kalendar-mx-podujati-smf-2027/"],
+  ["2027-04-25", "2027-04-25", "Plochá dráha – Medzinárodné majstrovstvá Slovenska a Memoriál Ladislava Eliáša", "Žarnovica", "https://www.smf.sk/kompletny-kalendar-zarnovickych-pretekov-2027/"],
+  ["2027-05-01", "2027-05-01", "Motokros – MM SR – Myjava", "Myjava", "https://www.smf.sk/predbezny-kalendar-mx-podujati-smf-2027/"],
+  ["2027-05-16", "2027-05-16", "Motokros – Slovenský pohár – Ježkova Ves", "Ježkova Ves", "https://www.smf.sk/predbezny-kalendar-mx-podujati-smf-2027/"],
+  ["2027-05-22", "2027-05-22", "Plochá dráha – kvalifikácia do Grand Prix", "Žarnovica", "https://www.smf.sk/kompletny-kalendar-zarnovickych-pretekov-2027/"],
+  ["2027-05-23", "2027-05-23", "Motokros – MM SR – Holice", "Holice", "https://www.smf.sk/predbezny-kalendar-mx-podujati-smf-2027/"],
+  ["2027-05-29", "2027-05-30", "Enduro skrátené, MM SR", "Morovno", "https://www.smf.sk/predbezny-kalendar-endura-a-country-crossu-smf-2027/"],
+  ["2027-05-30", "2027-05-30", "Motokros – Slovenský pohár – Spišské Vlachy", "Spišské Vlachy", "https://www.smf.sk/predbezny-kalendar-mx-podujati-smf-2027/"],
+  ["2027-06-13", "2027-06-13", "Motokros – MM SR – Sverepec", "Sverepec", "https://www.smf.sk/predbezny-kalendar-mx-podujati-smf-2027/"],
+  ["2027-06-13", "2027-06-13", "Plochá dráha – Pohár primátorky mesta Žarnovica, 500R", "Žarnovica", "https://www.smf.sk/kompletny-kalendar-zarnovickych-pretekov-2027/"],
+  ["2027-06-20", "2027-06-20", "Motokros – MM SR", "miesto zatiaľ neurčené", "https://www.smf.sk/predbezny-kalendar-mx-podujati-smf-2027/"],
+  ["2027-06-26", "2027-06-27", "Country cross, MM SR", "Žaškov", "https://www.smf.sk/predbezny-kalendar-endura-a-country-crossu-smf-2027/"],
+  ["2027-07-04", "2027-07-04", "Motokros – Slovenský pohár – Lovčica", "Lovčica", "https://www.smf.sk/predbezny-kalendar-mx-podujati-smf-2027/"],
+  ["2027-07-17", "2027-07-18", "Enduro šprint, MM SR", "Brezno", "https://www.smf.sk/predbezny-kalendar-endura-a-country-crossu-smf-2027/"],
+  ["2027-07-24", "2027-07-24", "Plochá dráha – majstrovstvá Európy 250 ccm, Challenge", "Žarnovica", "https://www.smf.sk/kompletny-kalendar-zarnovickych-pretekov-2027/"],
+  ["2027-07-25", "2027-07-25", "Plochá dráha – majstrovstvá Európy 250 ccm, finále", "Žarnovica", "https://www.smf.sk/kompletny-kalendar-zarnovickych-pretekov-2027/"],
+  ["2027-08-06", "2027-08-08", "International Adventure Meeting Slovakia", "MotoCamp Slovakia", "https://www.motoride.sk/akcia/11570/motoakcie-stretnutia-international-adventure-meeting-slovakia-2027.html"],
+  ["2027-08-07", "2027-08-08", "Country cross In memoriam J. a J. Haviara", "Domaniža", "https://www.smf.sk/predbezny-kalendar-endura-a-country-crossu-smf-2027/"],
+  ["2027-08-19", "2027-08-21", "Zraz motorkárov Zemplínska Šírava 2027", "Vinné, Slnečný Lúč", "https://revvni.com/blog/motozrazy-2027"],
+  ["2027-08-25", "2027-08-29", "FIM Enduro Vintage Trophy", "Považská Bystrica, Sverepec", "https://www.smf.sk/predbezny-kalendar-endura-a-country-crossu-smf-2027/"],
+  ["2027-08-27", "2027-08-29", "European Series Road Racing, finále", "Trenčín, letisko", "https://revvni.com/blog/motozrazy-2027"],
+  ["2027-08-29", "2027-08-29", "Plochá dráha – 63. Zlatá prilba SNP", "Žarnovica", "https://www.smf.sk/kompletny-kalendar-zarnovickych-pretekov-2027/"],
+  ["2027-09-05", "2027-09-05", "Motokros – Slovenský pohár – Žaškov", "Žaškov", "https://www.smf.sk/predbezny-kalendar-mx-podujati-smf-2027/"],
+  ["2027-09-11", "2027-09-12", "Motokros európskych národov (MXoEN)", "Veľké Uherce, MX Vinohrad", "https://revvni.com/blog/motozrazy-2027"],
+  ["2027-09-18", "2027-09-19", "Enduro skrátené, MM SR", "Duchonka", "https://www.smf.sk/predbezny-kalendar-endura-a-country-crossu-smf-2027/"],
+  ["2027-09-19", "2027-09-19", "Motokros – MM SR – Šenkvice", "Šenkvice", "https://www.smf.sk/predbezny-kalendar-mx-podujati-smf-2027/"],
+  ["2027-10-10", "2027-10-10", "Plochá dráha – 1. liga", "Žarnovica", "https://www.smf.sk/kompletny-kalendar-zarnovickych-pretekov-2027/"],
+].map(([datum, koniec, nazov, mesto, url]) => ({
+  datum, koniec, nazov, mesto, url,
+  kategoria: 'Motorizmus',
+  zdroj: url.includes('www.smf.sk/') ? 'SMF' : url.includes('motoride.sk/') ? 'Motoride.sk' : 'Revvni',
+  krajina: 'SK',
+}));
 // Archív motocyklových podujatí SMF 2026
 const aktualneSmfPodujatia = smfPodujatia.filter(p => p.datum && new Date(p.datum) >= new Date());
 function addOravaCastleContact(container) {
@@ -264,12 +302,16 @@ for (const event of jasnaEvents) {
     podujatia.push(event);
   }
 }
+const existingEventKeys = new Set(podujatia.map(event => normalizeEvent(event.nazov) + '|' + String(event.datum).slice(0, 10)));
+for (const event of motoPodujatia2027) {
+  if (!existingEventKeys.has(normalizeEvent(event.nazov) + '|' + event.datum)) podujatia.push(event);
+}
 const buducePodujatia = podujatia.filter(p => p.datum && String(p.koniec||p.datum).slice(0,10) >= dnes);
   podujatia = [...buducePodujatia].sort((a, b) => new Date(a.datum) - new Date(b.datum)).concat(motoristickePodujatia);
   
 const motoAkcie = podujatia.filter(p =>
-  (!p.datum || new Date(p.datum) >= new Date()) &&
-  /motokros|motocross|motocyk|motork|moto zraz|superbike|road racing|cestné preteky|okruh|enduro|motard|speedway|plochá dráha/i.test(
+  (!p.datum || String(p.koniec || p.datum).slice(0,10) >= dnes) &&
+  /motoriz|motokros|motocross|motocyk|motork|moto zraz|superbike|road racing|cestné preteky|okruh|enduro|motard|speedway|plochá dráha/i.test(
     `${p.nazov || ''} ${p.kategoria || ''}`
   )
 );
@@ -280,23 +322,43 @@ const motoAkcie = podujatia.filter(p =>
 const motoList = document.getElementById('moto-list');
 if (motoList) {
   const vsetkyMoto = [
-    ...motoristickePodujatia,
+    ...motoAkcie.filter(p => p.datum),
     ...aktualneSmfPodujatia,
-    ...motoAkcie
+    ...motoristickePodujatia
   ];
 
   const bezDuplicit = [...new Map(
     vsetkyMoto.map(p => [`${p.nazov}|${p.datum || ''}`, p])
   ).values()];
 
-  motoList.innerHTML = bezDuplicit.map(p => `
-    <div class="event-card" style="padding:16px;margin:12px 0;">
-      <h3>${p.nazov}</h3>
-      <p>📅 ${p.datum ? new Date(p.datum).toLocaleDateString('sk-SK') : 'Kalendár podujatí'}${p.mesto ? ' 📍 ' + p.mesto : ''}</p>
-      <p>🏍️ ${p.zdroj || 'SMF – Slovenská motocyklová federácia'}</p>
-      ${p.url ? `<a href="${p.url}" target="_blank" rel="noopener noreferrer">Zobraziť podrobnosti →</a>` : ''}
-    </div>
-  `).join('');
+  const formatDate = date => new Date(date).toLocaleDateString(document.documentElement.lang || 'sk', {timeZone: 'UTC'});
+  const dates = event => {
+    if (!event.datum) return eventText('Kalendár podujatí');
+    const start = formatDate(event.datum);
+    return event.koniec && event.koniec !== event.datum ? start + ' – ' + formatDate(event.koniec) : start;
+  };
+  motoList.replaceChildren(...bezDuplicit.map(event => {
+    const card = document.createElement('article');
+    card.className = 'event-card';
+    card.style.cssText = 'padding:16px;margin:12px 0';
+    const title = document.createElement('h3');
+    title.textContent = event.nazov;
+    const schedule = document.createElement('p');
+    schedule.textContent = '📅 ' + dates(event) + (event.mesto ? ' 📍 ' + event.mesto : '');
+    const source = document.createElement('p');
+    source.textContent = '🏍️ ' + (event.zdroj || 'SMF – Slovenská motocyklová federácia');
+    card.append(title, schedule, source);
+    if (/^https?:[/][/]/i.test(event.url || '')) {
+      const link = document.createElement('a');
+      link.href = event.url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = eventText('Podrobnosti →');
+      card.append(link);
+    }
+    return card;
+  }));
+  document.getElementById('moto-calendar-source').href = revvniMoto2027;
 }
 
   const typeButtons = [...document.querySelectorAll('[data-event-type]')];
@@ -485,7 +547,7 @@ if (motoList) {
       }
       return namedPlaces.length && places.length === 1 && !center && !when ? firstTitle : status;
     }
-    let matches=podujatia.filter(p=>p.datum&&Number.isFinite(Date.parse(p.datum))&&(country==='all'||(country==='sk'?['Pútač.sk','Regionálny kalendár','Jasná'].includes(p.zdroj):['GoToBrno','GoToBrno.cz','Visit Ostrava'].includes(p.zdroj)))&&(type==='all'||(patterns[type]?.test(normalizeEvent(p.kategoria+' '+p.nazov)) && (type!=='fair'||!(/\b(?:kino|film\w*|divadl\w*|prednask\w*|sport\w*)\b/.test(normalizeEvent(p.kategoria)) && !patterns.fair.test(normalizeEvent(p.nazov))))))&&(!what||normalizeEvent([p.nazov,p.kategoria,p.popis].join(' ')).includes(what))&&(!when||(String(p.datum).slice(0,10)<=until&&String(p.koniec||p.datum).slice(0,10)>=when))).map(p=>{
+    let matches=podujatia.filter(p=>p.datum&&Number.isFinite(Date.parse(p.datum))&&(country==='all'||(country==='sk'?(p.krajina === 'SK' || ['Pútač.sk','Regionálny kalendár','Jasná'].includes(p.zdroj)):['GoToBrno','GoToBrno.cz','Visit Ostrava'].includes(p.zdroj)))&&(type==='all'||(patterns[type]?.test(normalizeEvent(p.kategoria+' '+p.nazov)) && (type!=='fair'||!(/\b(?:kino|film\w*|divadl\w*|prednask\w*|sport\w*)\b/.test(normalizeEvent(p.kategoria)) && !patterns.fair.test(normalizeEvent(p.nazov))))))&&(!what||normalizeEvent([p.nazov,p.kategoria,p.popis].join(' ')).includes(what))&&(!when||(String(p.datum).slice(0,10)<=until&&String(p.koniec||p.datum).slice(0,10)>=when))).map(p=>{
       let km=null;
       if(center&&p.lat!=null&&p.lon!=null&&String(p.lat).trim()&&String(p.lon).trim()){
         const lat=Number(p.lat),lon=Number(p.lon),rad=Math.PI/180;
@@ -610,7 +672,15 @@ if (motoList) {
   document.getElementById('search-where')?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchButton?.click();}});
   typeButtons.forEach(b=>b.addEventListener('click',()=>showEventType(b.dataset.eventType)));
   document.querySelector('#podujatia .section-title a')?.addEventListener('click',()=>showEventType('all'));
-  function revealMoto(){if(location.hash==='#motoristicke')showEventType('moto');}
+  function revealMoto() {
+    if (location.hash !== '#motoristicke') return;
+    void showEventType('moto');
+    const calendar = document.getElementById('motoristicke');
+    if (calendar) {
+      calendar.hidden = false;
+      calendar.scrollIntoView();
+    }
+  }
   window.addEventListener('hashchange',revealMoto);
   const searchParams = new URLSearchParams(location.search);
   const initialQuery = searchParams.get('what')?.trim();
